@@ -2,14 +2,14 @@ CoinRemitter Crypto Payment Gateway
 -----------------------------------------------------------
 WordPress Woocommerce Plugin URL: [https://wordpress.org/plugins/coinremitter-crypto-payment-gateway/](https://wordpress.org/plugins/coinremitter-crypto-payment-gateway/)
 
-Version 1.2.2
+Version 1.2.3
 
-Coinremitter is [crypto payments](http://coinremitter.com) service for WordPress. Accept Bitcoin Cash, Binance (BSC), Bitcoin, Dash, Dogecoin, Ethereum, Litecoin, Testcoin, Tron, USDC ERC20, Tether USD ERC20, Tether USD TRC20 , Zano.etc.
+Coinremitter is [crypto payments](https://coinremitter.com) service for WordPress. Accept Bitcoin Cash, Binance (BSC), Bitcoin, Dash, Dogecoin, Ethereum, Litecoin, Testcoin, Tron, USDC ERC20, Tether USD ERC20, Tether USD TRC20 , Zano.etc.
 
 * Author URI: https://coinremitter.com
-* Requires at least: WordPress 6.0 and WooCommerce 3.5
+* Requires at least: WordPress 6.8 and WooCommerce 7.0
 * Tested up to: 7.1
-* Stable Tag: 1.2.2
+* Stable Tag: 1.2.3
 * License: GNU Version 3 or Any Later Version
 * License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -22,7 +22,7 @@ Crypto Payment Gateway acts as a bridge between the merchant’s website and the
 **What kind of services we are providing on our plugin?**
 
 * 100% free plugin
-* No bank account requires
+* No bank account required
 * No chargebacks
 * Accept crypto payments from all over the world
 * Accept all major cryptocurrencies
@@ -31,14 +31,14 @@ Crypto Payment Gateway acts as a bridge between the merchant’s website and the
 * Low transaction fee
 
 **Installation**
-1. First you must have to install woocommerce plugin (version 9.5.1) and have to activate it.
+1. First you must have to install WooCommerce plugin (version 7.0 or higher) and activate it.
 2. Click on the **PLUGINS** option (you will find It In the sidebar).
 3. Then select on **Add New Plugin** option (you will find it on the top of the page)
 4. Click on **Upload Plugin**
-4. Download zip file from this repo and Upload it
-5. Now click on the **Install Now**.
-6. After the completion of the plugin, click on **ACTIVATE**. When you activate our plugin you will see **COIN REMITTER** appear in the sidebar.
-7. Congratulations! You have successfully installed our plugin on your website.
+5. Download zip file from this repo and Upload it
+6. Now click on the **Install Now**.
+7. After the completion of the plugin, click on **ACTIVATE**. When you activate our plugin you will see **COIN REMITTER** appear in the sidebar.
+8. Congratulations! You have successfully installed our plugin on your website.
 
 
 **Configuration of Plugin**
@@ -65,7 +65,7 @@ Crypto Payment Gateway acts as a bridge between the merchant’s website and the
 ![Add a crypto wallet](https://coinremitter.com/assets/img/screenshots/woocomerce_plugin/3_Add_wallet.png)
 4. Add **API key** and **Password** You can get it from your coinremitter account. Please follow this instruction to create a wallet. [How to create a wallet in Coinremitter ?](https://blog.coinremitter.com/how-to-create-a-wallet-on-coinremitter)
 5. Paste the API key and Password from your Coinremitter wallet.
-6. **Minimum Order Value**: Setting the minimum Order limit is necessary, This wallet option will not display on checkout page if total order value is less then minimum Order value.
+6. **Minimum Order Value**: Setting the minimum Order limit is necessary, This wallet option will not display on checkout page if total order value is less than minimum Order value.
 ![API key & password for Coinremitter’s WordPress plugin](https://coinremitter.com/assets/img/screenshots/woocomerce_plugin/4_Api_Key_And_Password.png)
 7. **Order Multiplier**: We suggest you set it to 1. For instance, if you set it to 1.10, then prices for cryptocurrencies will be increased by 10%, and you can set it to 0.95 in this text box for a 5% discount.
 8. Now click on **ADD Wallet**.

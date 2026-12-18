@@ -50,7 +50,6 @@ jQuery(document).ready(function ($) {
         exchange_rate_multiplier: exchange_rate_multiplier,
       },
       success: function (response) {
-        console.log(response);
         if (typeof response == 'string') {
           response = JSON.parse(response)
         }
@@ -71,7 +70,6 @@ jQuery(document).ready(function ($) {
       },
       error: function (xhr, status, error) {
         $("#error-message-wallet").html("<p>" + error + "</p>");
-        console.log(error);
       },
     });
   });
@@ -121,18 +119,9 @@ jQuery(document).ready(function ($) {
     var coinName = jQuery('input[name="coinName"]').val();
     var coin_id = jQuery('input[name="coin_id"]').val();
     var api_key_value = jQuery('input[name="wallet_key_update"]').val();
-    // console.log(api_key_value);
     var password = jQuery('input[name="wallet_password_update"]').val();
     var invoice = jQuery('input[name="minimum_invoice_amount_edit"]').val();
     var rate = jQuery('input[name="exchange_rate_multiplier_edit"]').val();
-    // console.log(invoice);
-
-    //   if (invoice === '0') {
-    //     $("#error-message-wallet-edit").text(
-    //       "Minimum invoice value must be greater than 0"
-    //     );
-    //     return;
-    // } 
 
     $("#error-message-wallet-edit").empty();
     if (api_key_value === "" || invoice === "" || rate === "") {
@@ -167,15 +156,12 @@ jQuery(document).ready(function ($) {
       invoice: invoice,
       rate: rate,
     };
-    console.log(frmData);
-
 
     jQuery.ajax({
       type: "post",
       url: ajaxurl,
       data: frmData,
       success: function (response) {
-        console.log(response);
         if (typeof response == 'string') {
           response = JSON.parse(response)
         }
@@ -231,45 +217,44 @@ jQuery(document).ready(function ($) {
         error: function () {
           alert('An error occurred.');
         }
-      });
+});
     }
-  });
+});
 
   // Remove focus on close buttons so browser doesn't log aria-hidden focus warning
   $('.btn-close, [data-bs-dismiss="modal"]').on('click', function () {
     $(this).trigger('blur');
-  });
+});
 
   // Reset modal state on close without reloading the entire page
   $('#exampleModal, #update_wallet').on('hidden.bs.modal', function () {
     $('#error-message-wallet, #add-success-message-wallet, #error-message-wallet-edit, #edit-success-message-wallet').empty();
     $('.add-wallet-btn, .walletUpdateBtn').prop('disabled', false);
-  });
-
-
-  $('#wallet_password , #minimum_invoice_amount , #exchange_rate_multiplier ,#wallet_password_update ,#minimum_invoice_amount_edit , #exchange_rate_multiplier_edit').on('keypress', function (event) {
-    // var key = event.which || event.keyCode;
-    // // Allow: backspace, delete, tab, escape, enter, and numbers
-    // if (key >= 48 && key <= 57 || key === 8 || key === 9 || key === 27 || key === 13) {
-    //     return true;
-    // }
-    // // Prevent any other keypress
-    // event.preventDefault();
-
-    // var value = $(this).val();
-
-    //           // Allow only numbers and one decimal point
-    //           var validValue = value.replace(/[^0-9.]/g, ''); // Remove non-numeric characters except decimal point
-
-    //           // Check for multiple decimal points
-    //           var decimalCount = validValue.split('.').length - 1;
-    //           if (decimalCount > 1) {
-    //               validValue = validValue.replace(/\.+$/, ''); // Remove extra decimal points at the end
-    //               validValue = validValue.replace(/\.(?=.*\.)/, ''); // Remove additional decimal points
-    //           }
-
-    //           $(this).val(validValue);
-  });
-
 });
 
+  // Dashboard SVG chart hover tooltips
+  var crTip = document.getElementById('cr-chart-tooltip');
+  if (crTip) {
+    function placeCrTip(x, y) {
+      var maxLeft = window.innerWidth - crTip.offsetWidth - 10;
+      crTip.style.left = Math.max(8, Math.min(x + 12, maxLeft)) + 'px';
+      crTip.style.top = Math.max(8, y - 30) + 'px';
+    }
+    document.querySelectorAll('.cr-tip-target').forEach(function (el) {
+      el.addEventListener('mouseenter', function (e) {
+        var msg = el.getAttribute('data-cr-tip');
+        if (!msg) return;
+        crTip.textContent = msg;
+        crTip.style.display = 'block';
+        placeCrTip(e.clientX, e.clientY);
+      });
+      el.addEventListener('mousemove', function (e) {
+        placeCrTip(e.clientX, e.clientY);
+      });
+      el.addEventListener('mouseleave', function () {
+        crTip.style.display = 'none';
+      });
+    });
+  }
+
+});

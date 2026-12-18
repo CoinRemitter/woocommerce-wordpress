@@ -1,14 +1,14 @@
 === Coinremitter Crypto Payment Gateway ===
 Contributors: coinremitter
-Tags: best crypto payment gateway,crypto payment processor,blockchain API,crypto API,bitcoin api
+Tags: best crypto payment gateway,crypto payment processor,woocommerce,blockchain API,bitcoin api
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable Tag: 1.2.2
+Stable Tag: 1.2.3
 License: GNU Version 3 or Any Later Version
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Coinremitter Official Bitcoin/Altcoin Payment Gateway for WordPress. Accept Crypto Payments on your wordpress site
+Coinremitter Official Bitcoin/Altcoin Payment Gateway for WordPress & WooCommerce. Accept Crypto Payments on your WooCommerce site.
 
 == Description ==
 = What Is Crypto Payment Gateway? =
@@ -18,7 +18,7 @@ Coinremitter Official Bitcoin/Altcoin Payment Gateway for WordPress. Accept Cryp
 = What kind of services we are providing on our plugin? =
 
 * 100% free plugin
-* No bank account requires
+* No bank account required
 * No chargebacks
 * Accept crypto payments from all over the world
 * Accept all major cryptocurrencies
@@ -56,7 +56,7 @@ Coinremitter Official Bitcoin/Altcoin Payment Gateway for WordPress. Accept Cryp
 * Click on **Add New Wallet**. It will open a popup.
 * Add **API key** and **Password** You can get it from your coinremitter account. If you don't have wallet on coinremitter.com, Please follow this instruction to create a wallet. [How to create a wallet in Coinremitter ?](https://blog.coinremitter.com/how-to-create-a-wallet-on-coinremitter)
 * Paste the API key and Password from your Coinremitter wallet.
-* **Minimum Order Value**: Setting the minimum Order limit is necessary, This wallet option will not display on checkout page if total order value is less then minimum order value.
+* **Minimum Order Value**: Setting the minimum Order limit is necessary, This wallet option will not display on checkout page if total order value is less than minimum order value.
 * **Order Multiplier**: We suggest you set it to 1. For instance, if you set it to 1.10, then prices for cryptocurrencies will be increased by 10%, and you can set it to 0.95 in this text box for a 5% discount.
 
 * Now click on **Add Wallet**.
@@ -103,12 +103,20 @@ Withdrawal is only available on our official website only. You can log in to you
 
 
 =Do I need to install woocommerce plugin to this plugin?=
-	Yes! you have to install woocommerce (version 9.5.1) before using/installing Coinremitter plugin 
+	Yes! You have to install WooCommerce (version 7.0 or higher) before using/installing the CoinRemitter plugin. Both legacy order storage and HPOS (High-Performance Order Storage), as well as Classic and Block Checkout, are supported.
 
 =How can I test this plugin?=
 	You can link the test coin wallet. Coinremitter will give you 10 TCN as free credit for testing purposes. [Read More](https://blog.coinremitter.com/what-is-test-coin-tcn-and-how-to-use-it-during-integration/)
 
 == Changelog ==
+= 1.2.3 =
+* New: Added CoinRemitter Admin Dashboard with crypto order and coin overview (Last 7 Days, Last 30 Days, and All Time).
+* Compatibility: Added WooCommerce HPOS (High-Performance Order Storage) support alongside legacy order storage.
+* Security: Improved checkout validation and output escaping.
+* Fix: Improved invoice address handling, checkout coin selection, and settings preservation on reactivation.
+* Fix: Added hourly cron to automatically cancel expired pending and underpaid orders.
+* Tweak: Optimized checkout queries and cleaned up redundant debug logs and unused code.
+
 = 1.2.2 =
 * Security: Enhanced wallet security and prevented credential exposure in admin wallet management.
 * Fix: Added validation to block zero or negative order multipliers in wallet settings.
@@ -118,24 +126,21 @@ Withdrawal is only available on our official website only. You can log in to you
 * Tweak: Code cleanup, improved response handling, and consolidated script dependencies.
 
 = 1.2.1 =
-* Security: Enforce order_key authorization on coinremitter_webhook_data to prevent unauthorized PII disclosure.
-* Fix: Address rotation idempotency and coin selection session isolation.
-* Security: Automatic one-time migration for legacy wallet credentials and fail-closed decryption.
+* Security: Improved order endpoint authorization and data protection.
+* Fix: Improved address handling and checkout session isolation.
+* Security: Added automatic wallet credential encryption migration.
 * Fix: Removed pending status option from paid order settings to prevent cron cancellation conflicts.
 
 = 1.2.0 =
-* Security: Implemented dynamic AES-256 encryption with backward compatibility for saved wallets.
-* Security: Added customer authorization and secret key checks to the cancel order endpoint.
-* Security: Fixed SQL Injection in the admin order details meta box.
+* Security: Implemented dynamic encryption for saved wallet credentials.
+* Security: Improved order cancellation authorization checks.
+* Security: Improved database query security and output escaping in order details.
 * Security: Enabled strict SSL/TLS certificate verification on all API requests.
-* Security: Escaped transaction links and IDs to prevent stored XSS.
 * Fix: Optimized server memory usage and improved order cancellation redirect.
 
 = 1.1.9 =
-* Security: Hardened webhook transaction verification to prevent payment bypass vulnerabilities.
-* Security: Added authentication and ownership verification to cancel order AJAX endpoint to prevent unauthorized cancellation and order-key leakage.
-* Security: Hardened cancel order endpoint against SQL injection.
-* Security: Added direct file access protection (`ABSPATH` check) across all PHP files.
+* Security: Hardened webhook transaction verification and order cancellation authorization checks.
+* Security: Improved database query sanitization and direct file access protection across PHP files.
 * Fix: Fixed large-amount comma formatting bug in crypto calculations ($1,000+ orders).
 * Fix: Resolved invoice 404 template error and timezone shifts.
 * Fix: Added global store compatibility for cart discounts, coupons, shipping, and VAT/sales taxes.
@@ -144,7 +149,7 @@ Withdrawal is only available on our official website only. You can log in to you
 * Optimization: Standardized WordPress text domains to `coinremitter-crypto-payment-gateway`.
 
 = 1.1.8 =
-* Security: Added capability check and nonce verification to wallet AJAX endpoints.
+* Security: Added capability and nonce verification to admin wallet endpoints.
 
 = 1.1.7 =
 * Code Optimization and compatibility with wordpress 7.0 and woocommerce 10.3.7.
@@ -204,14 +209,17 @@ Withdrawal is only available on our official website only. You can log in to you
 * First version of the CoinRemitter Crypto Payment Gateway Plugin.
 
 == Upgrade Notice ==
+= 1.2.3 =
+Feature, compatibility, and security update: adds the CoinRemitter Admin Dashboard, WooCommerce HPOS support, automatic expired-order cancellation, and checkout security improvements.
+
 = 1.2.2 =
 Security and stability update: enhanced wallet management security, improved order multiplier validation, and fixed asset loading paths.
 
 = 1.2.1 =
-Security update for webhook data authorization, address idempotency, and automatic wallet encryption migration.
+Security and stability update: improved endpoint authorization, address handling, and wallet encryption migration.
 
 = 1.2.0 =
-Critical security update with encryption, authorization, and SQL injection fixes. Please update immediately.
+Critical security update with encryption, authorization, and query security improvements. Please update immediately.
 
 = 1.1.9 =
-Critical update: Webhook payment verification hardening, cancel order authorization checks, calculation fixes for large amounts, global tax/coupon support, and WooCommerce compatibility improvements.
+Critical update: improved payment verification and authorization checks, calculation fixes for large amounts, global tax/coupon support, and WooCommerce compatibility improvements.

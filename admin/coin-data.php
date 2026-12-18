@@ -9,10 +9,28 @@ function coinremitter_wp_admin_menu()
         'CoinRemitter',                // Page title
         'Coin Remitter',               // Menu title
         'manage_options',              // Capability required to view this menu
-        'coinremitter',               // Menu slug
-        'coinremitter_wp_page_summary',   // Function to display the page content
+        'coinremitter',                // Menu slug
+        'coinremitter_wp_dashboard_page', // Default page: Dashboard
         CR_PLUGIN_PATH . 'images/coin_admin.svg', // Icon URL
-        6                               // Position in the menu
+        6                              // Position in the menu
+    );
+
+    add_submenu_page(
+        'coinremitter',
+        __('CoinRemitter Dashboard', 'coinremitter-crypto-payment-gateway'),
+        __('Dashboard', 'coinremitter-crypto-payment-gateway'),
+        'manage_options',
+        'coinremitter',
+        'coinremitter_wp_dashboard_page'
+    );
+
+    add_submenu_page(
+        'coinremitter',
+        __('Wallets', 'coinremitter-crypto-payment-gateway'),
+        __('Wallets', 'coinremitter-crypto-payment-gateway'),
+        'manage_options',
+        'coinremitter-wallets',
+        'coinremitter_wp_page_summary'
     );
 }
 
@@ -51,7 +69,7 @@ function coinremitter_wp_page_summary()
 
                     <div class="csf-field csf-field-text">
                         <div class="csf-title">
-                            <label class="dynamic_val">Minimum Order Value (in <?php echo $currancy_type ?>)
+                            <label class="dynamic_val">Minimum Order Value (in <?php echo esc_html($currancy_type); ?>)
                                 <span class="reques_data">*</span>
                                     <div class="hover_text">
                                     <svg fill="#0d6efd" height="15px" width="15px" version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 29.536 29.536" xml:space="preserve"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <g> <path d="M14.768,0C6.611,0,0,6.609,0,14.768c0,8.155,6.611,14.767,14.768,14.767s14.768-6.612,14.768-14.767 C29.535,6.609,22.924,0,14.768,0z M14.768,27.126c-6.828,0-12.361-5.532-12.361-12.359c0-6.828,5.533-12.362,12.361-12.362 c6.826,0,12.359,5.535,12.359,12.362C27.127,21.594,21.594,27.126,14.768,27.126z"></path> <path d="M14.385,19.337c-1.338,0-2.289,0.951-2.289,2.34c0,1.336,0.926,2.339,2.289,2.339c1.414,0,2.314-1.003,2.314-2.339 C16.672,20.288,15.771,19.337,14.385,19.337z"></path> <path d="M14.742,6.092c-1.824,0-3.34,0.513-4.293,1.053l0.875,2.804c0.668-0.462,1.697-0.772,2.545-0.772 c1.285,0.027,1.879,0.644,1.879,1.543c0,0.85-0.67,1.697-1.494,2.701c-1.156,1.364-1.594,2.701-1.516,4.012l0.025,0.669h3.42 v-0.463c-0.025-1.158,0.387-2.162,1.311-3.215c0.979-1.08,2.211-2.366,2.211-4.321C19.705,7.968,18.139,6.092,14.742,6.092z"></path> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> </g> </g></svg>
@@ -94,12 +112,6 @@ function coinremitter_wp_page_summary()
 </div>
 
 
-<?php
-    global $wpdb;
-    $table_name = $wpdb->prefix . 'coinremitter_wallets';
-
-    $results = $wpdb->get_results("SELECT * FROM $table_name", ARRAY_A);
-    ?>
     <div class="modal fade" id="update_wallet" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content coin_model_content">
@@ -138,7 +150,7 @@ function coinremitter_wp_page_summary()
                         </div>
                         <div class="csf-field csf-field-text">
                             <div class="csf-title">
-                                <label class="dynamic_val">Minimum Order Value (in <?php echo $currancy_type ?>) <span class="reques_data"> *</span>
+                                <label class="dynamic_val">Minimum Order Value (in <?php echo esc_html($currancy_type); ?>) <span class="reques_data"> *</span>
                                     <div class="hover_text">
                                     <svg fill="#0d6efd" height="15px" width="15px" version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 29.536 29.536" xml:space="preserve"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <g> <path d="M14.768,0C6.611,0,0,6.609,0,14.768c0,8.155,6.611,14.767,14.768,14.767s14.768-6.612,14.768-14.767 C29.535,6.609,22.924,0,14.768,0z M14.768,27.126c-6.828,0-12.361-5.532-12.361-12.359c0-6.828,5.533-12.362,12.361-12.362 c6.826,0,12.359,5.535,12.359,12.362C27.127,21.594,21.594,27.126,14.768,27.126z"></path> <path d="M14.385,19.337c-1.338,0-2.289,0.951-2.289,2.34c0,1.336,0.926,2.339,2.289,2.339c1.414,0,2.314-1.003,2.314-2.339 C16.672,20.288,15.771,19.337,14.385,19.337z"></path> <path d="M14.742,6.092c-1.824,0-3.34,0.513-4.293,1.053l0.875,2.804c0.668-0.462,1.697-0.772,2.545-0.772 c1.285,0.027,1.879,0.644,1.879,1.543c0,0.85-0.67,1.697-1.494,2.701c-1.156,1.364-1.594,2.701-1.516,4.012l0.025,0.669h3.42 v-0.463c-0.025-1.158,0.387-2.162,1.311-3.215c0.979-1.08,2.211-2.366,2.211-4.321C19.705,7.968,18.139,6.092,14.742,6.092z"></path> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> </g> </g></svg>
                                         <p class="hover_info tooltip_minimum">This wallet option will be hidden during checkout if the total order value is below the required minimum order value.</p>
@@ -271,7 +283,6 @@ function coinremitter_wp_page_summary()
                     $wallet_id = $result['id'];
                     $wallet_name = $result['wallet_name'];
                     $coin_symbol = $result['coin_symbol'];
-                    $minimum_de_amount = $result['minimum_invoice_amount'];
                     $minimum_invoice_amount = $result['minimum_invoice_amount'];
                     $exchange_rate_multiplier = $result['exchange_rate_multiplier'];
                     $api_key = decrypt_data($result['api_key']);
@@ -280,8 +291,6 @@ function coinremitter_wp_page_summary()
                    
                     if (isset($resultArr['data'])) {
                         $wallet_coin = $resultArr['data'];
-                        //$wallet_image = CR_PLUGIN_PATH . 'images/' . strtolower($coin_symbol) . '.png';
-                        // new functions call to get images 
                         $wallet_image = cr_get_coin_logo_url($coin_symbol);
                         $wal_img = '<img src="' . esc_url($wallet_image) . '" alt="' . esc_attr($coin_symbol) . '" style="width: 10%;">';
                         $coin_nmame = '<sup> ' . $coin_symbol . '</sup>';
@@ -292,9 +301,7 @@ function coinremitter_wp_page_summary()
                             'coin_symbol'           => $coin_symbol,
                             'balance'               => $wallet_coin['balance'] . $coin_nmame,
                             'api_key'               => $api_key,
-                            'password'               => $password,
                             'minimum_invoice_amount' => $minimum_invoice_amount .' '. $currancy_type,
-                            'minimum_invoice_amounts' => $minimum_de_amount,
                             'exchange_rate_multiplier' => $exchange_rate_multiplier
                         );
                     } else {
@@ -304,7 +311,6 @@ function coinremitter_wp_page_summary()
                             'coin_symbol'           => $coin_symbol,
                             'balance'               => 'N/A',
                             'api_key'               => $api_key,
-                            'password'               => $password,
                             'minimum_invoice_amount' => $minimum_invoice_amount,
                             'exchange_rate_multiplier' => $exchange_rate_multiplier
                         );
@@ -334,28 +340,25 @@ function coinremitter_wp_page_summary()
     $list_table->prepare_items();
     ?>
     <div class="wrap">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-6 coin_title">
-                    <h1 class="admin_coin_titel">CoinRemitter Crypto Payment Gateway </h1>
+        <div class="container-fluid px-0">
+            <div class="row align-items-center g-2">
+                <div class="col-12 col-md-8 coin_title">
+                    <h1 class="admin_coin_titel">CoinRemitter Crypto Payment Gateway</h1>
                 </div>
-                <div class="col-6">
+                <div class="col-12 col-md-4">
                     <div class="coinremitterlogo">
                         <a href="https://coinremitter.com/" target="_blank"><img title="CRYPTO-CURRENCY PAYMENT GATEWAY" src="<?php echo CR_PLUGIN_PATH . 'images/coinremitter.png'; ?>" border="0"></a>
                     </div>
                 </div>
-                <div class='wallets-button'>
-
-                    <h1 class="wp-heading-inline">
-                        Wallets</h1>
-
-                    <a type="button" class="page-title-action wallet_add_btn" data-bs-toggle="modal" data-bs-target="#exampleModal">
-                        <i class="fa fa-plus"></i> Add New Wallet
-                    </a>
-                </div>
+            </div>
+            <hr class="wp-header-end">
+            <div class="wallets-button mt-2">
+                <h1 class="wp-heading-inline">Wallets</h1>
+                <a type="button" class="page-title-action wallet_add_btn" data-bs-toggle="modal" data-bs-target="#exampleModal">
+                    <i class="fa fa-plus"></i> Add New Wallet
+                </a>
             </div>
         </div>
-    </div>
     <?php
     $list_table->display();
     ?>

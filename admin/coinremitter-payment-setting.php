@@ -3,14 +3,10 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-function cr_common_data()
-{
-    // require_once CR_PLUGIN_DIR . '/front/payment-setting.php';
-
-}
 if (is_admin()) {
     require_once CR_PLUGIN_DIR . 'admin/coinremitter.php';
     require_once CR_PLUGIN_DIR . 'admin/coin-data.php';
+    require_once CR_PLUGIN_DIR . 'admin/coinremitter-dashboard.php';
 }
 
 
@@ -44,16 +40,12 @@ function coinremitter_wp_payment_gateways()
         private $url3               = 'https://coinremitter.com/';
         function __construct()
         {
-
-            // error_log('coinremitter_wp_payment_gateways');
-
-
             $this->url2 = admin_url('admin.php?page=wc-settings&tab=order&section=coinremitterpayments');
             $this->id                     = 'coinremitterpayments';
             $this->method_title           = __('CoinRemitter Crypto Payment Gateway', 'coinremitter-crypto-payment-gateway');
             $this->method_description      = "<a target='_blank' href='https://coinremitter.com/'></a>";
             $this->has_fields             = false;
-            $this->supports                 = array('products', 'refunds', 'pay', 'subscriptions',);
+            $this->supports                 = array('products', 'pay');
 
             //load the settings
             $this->init_form_fields();
@@ -64,7 +56,6 @@ function coinremitter_wp_payment_gateways()
             //process settings with parent method
             add_action('woocommerce_update_options_payment_gateways_' . $this->id, array($this, 'coinremitter_process_admin_options'));
             add_action('admin_notices', array($this, 'display_admin_notices'));
-            // }
         }
 
         public function coinremitter_process_admin_options()
@@ -210,8 +201,9 @@ function coinremitter_wp_payment_gateways()
                 }
                 $tablename = $wpdb->prefix . 'coinremitter_wallets';
                 $sql = $wpdb->get_results("SELECT * FROM $tablename");
+                $wallets_by_symbol = array();
                 foreach ($sql as $row) {
-                    $wallet_name = $row->wallet_name;
+                    $wallets_by_symbol[strtolower(trim($row->coin_symbol))] = $row;
                     $coin_symbol = $row->coin_symbol;
                     $CurrAPIKey = decrypt_data($row->api_key);
                     $CurrPassword = decrypt_data($row->password);
@@ -243,46 +235,43 @@ function coinremitter_wp_payment_gateways()
                     $count = -1;
                 if ($count == -1) {
                     $temp = "<p class='noCoin wallet_error_checkout' >No coin wallet setup!</p>";
-                    $CryptoOpt = !empty($temp) ? (isset($Script) ? $Script : '') . $temp . '<input type="hidden" name="crpopt" id="crpopt" >' : '';
-                    $SetPaymentOpt = !empty($CryptoOpt) ? (isset($CoinSript) ? $CoinSript : '') . '<div>' . $CryptoOpt . '</div>' : '';
+                    $CryptoOpt = $temp . '<input type="hidden" name="crpopt" id="crpopt" >';
+                    $SetPaymentOpt = '<div>' . $CryptoOpt . '</div>';
                     return $SetPaymentOpt;
                 } else if ($count == 0) {
                     if (isset(WC()->session)) {
                         WC()->session->__unset('coinremitter_selected_coin');
                     }
                     $temp = "<p class='noCoin wallet_error_checkout' >Invoice amount is too low. Choose other payment method !</p>";
-                    $CryptoOpt = !empty($temp) ? (isset($Script) ? $Script : '') . $temp . '<input type="hidden" name="crpopt" id="crpopt" >' : '';
-                    $SetPaymentOpt = !empty($CryptoOpt) ? (isset($CoinSript) ? $CoinSript : '') . '<div>' . $CryptoOpt . '</div>' : '';
+                    $CryptoOpt = $temp . '<input type="hidden" name="crpopt" id="crpopt" >';
+                    $SetPaymentOpt = '<div>' . $CryptoOpt . '</div>';
                     return $SetPaymentOpt;
                 }
 
 
 
                 $tmp = '';
+                $available_coins_lower = array_map(function ($c) {
+                    return trim(strtolower($c));
+                }, $available_coins);
                 $current_selected = '';
                 if (isset(WC()->session)) {
-                    $current_selected = strtolower(WC()->session->get('coinremitter_selected_coin'));
+                    $current_selected = trim(strtolower((string) WC()->session->get('coinremitter_selected_coin', '')));
                 }
-                if (empty($current_selected) && !empty($available_coins[0])) {
-                    $current_selected = strtolower($available_coins[0]);
+                if ((empty($current_selected) || !in_array($current_selected, $available_coins_lower, true)) && !empty($available_coins[0])) {
+                    $current_selected = trim(strtolower($available_coins[0]));
+                    if (isset(WC()->session)) {
+                        WC()->session->set('coinremitter_selected_coin', $available_coins[0]);
+                    }
                 }
 
-                $first_coin = true;
-                if (is_array($available_coins) && sizeof(value: $available_coins)) {
+                if (is_array($available_coins) && sizeof($available_coins)) {
                     foreach ($available_coins as $v) {
                         $v = trim(strtolower($v));
                         $checked = ($v === $current_selected) ? ' checked' : '';
                         $wall_Coin_IM = cr_get_coin_logo_url($v);
 
-                        if ($multiplier <= 0 || $multiplier == '') {
-                            $multiplier = 1;
-                        }
-
-                        if ($minimum_invoice_val == '' || $minimum_invoice_val == null) {
-                            $minimum_invoice_val = 0.0001;
-                        }
-
-                        $sql_wallet = $wpdb->get_row($wpdb->prepare("SELECT * FROM $tablename WHERE LOWER(coin_symbol) = LOWER(%s)", $v));
+                        $sql_wallet = isset($wallets_by_symbol[$v]) ? $wallets_by_symbol[$v] : null;
                         $coin_name = isset($sql_wallet->coin_name) ? $sql_wallet->coin_name : strtoupper($v);
                         $exchange_rate_multiplier = (isset($sql_wallet->exchange_rate_multiplier) && floatval($sql_wallet->exchange_rate_multiplier) > 0) ? floatval($sql_wallet->exchange_rate_multiplier) : 1;
                         $unit_fiat_amount = isset($sql_wallet->unit_fiat_amount) ? floatval($sql_wallet->unit_fiat_amount) : 0;
@@ -312,25 +301,16 @@ function coinremitter_wp_payment_gateways()
                                       </div>
                                     </label>
                                   ";
-
-                        $first_coin = false;
                     }
                 }
 
-                $CryptoOpt = !empty($tmp) ? (isset($Script) ? $Script : '') . $tmp . '<input type="hidden" name="crpopt" id="crpopt" >' : '';
-                $SetPaymentOpt = !empty($CryptoOpt) ? (isset($CoinSript) ? $CoinSript : '') . '
+                $CryptoOpt = !empty($tmp) ? $tmp . '<input type="hidden" name="crpopt" id="crpopt" >' : '';
+                $SetPaymentOpt = !empty($CryptoOpt) ? '
                     <div class="pay-box"> 
                     <div id="search-results"></div>
                     <div class="d-flex coins flex-wrap w-100">
                     ' . $CryptoOpt . '</div>
                     </div>' : '';
-
-                if (isset(WC()->session)) {
-                    $sess_coin = WC()->session->get('coinremitter_selected_coin');
-                    if (empty($sess_coin) && !empty($available_coins[0])) {
-                        WC()->session->set('coinremitter_selected_coin', $available_coins[0]);
-                    }
-                }
 
                 echo $html . $SetPaymentOpt;
             }
@@ -372,7 +352,6 @@ function coinremitter_wp_payment_gateways()
 
         public function payment_fields()
         {
-            $coinsGet = '';
             $coinsGet = $this->coinremitterSetPaymnetOptDesc();
             $this->description = $this->description . $coinsGet;
             echo wpautop(wp_kses_post($this->description));
@@ -389,7 +368,6 @@ function coinremitter_wp_payment_gateways()
 
 function coinremitter_wp_table_create()
 {
-    error_log('db create');
     global $wpdb;
 
     $wallet_table = $wpdb->prefix . 'coinremitter_wallets'; // Table name
@@ -479,14 +457,20 @@ if (!function_exists('coinremitter_cd_meta_box_add')) {
 }
 
 if (!function_exists('coinremitter_cd_meta_box_cb')) {
-    function coinremitter_cd_meta_box_cb()
+    function coinremitter_cd_meta_box_cb($post_or_order = null)
     {
         global $wpdb;
-        $order_id = isset($_GET['id']) ? absint($_GET['id']) : (isset($_GET['post']) ? absint($_GET['post']) : 0);
+        if ($post_or_order instanceof WC_Order) {
+            $order_id = $post_or_order->get_id();
+        } elseif (is_object($post_or_order) && isset($post_or_order->ID)) {
+            $order_id = absint($post_or_order->ID);
+        } else {
+            $order_id = isset($_GET['id']) ? absint($_GET['id']) : (isset($_GET['post']) ? absint($_GET['post']) : 0);
+        }
         if (!$order_id) {
             return;
         }
-        $order = wc_get_order($order_id);
+        $order = ($post_or_order instanceof WC_Order) ? $post_or_order : wc_get_order($order_id);
         if (!$order || !is_a($order, 'WC_Order')) {
             return;
         }
@@ -500,169 +484,33 @@ if (!function_exists('coinremitter_cd_meta_box_cb')) {
         $address = $get_order_data[0]->payment_address;
         $coin_type = $get_order_data[0]->coin_symbol;
         $order_statusData = $get_order_data[0]->order_status;
-        $paidAmount = $get_order_data[0]->paid_crypto_amount;
-        $paidFiatAmount = $get_order_data[0]->paid_fiat_amount;
-        $wcOrderStatus = $order->get_status();
-        if (count($get_order_data) < 1) {
-            return "";
-        }
 
-        $tablename = $wpdb->prefix . 'coinremitter_wallets';
-        $sql = $wpdb->get_row($wpdb->prepare("SELECT  wallet_name, coin_symbol, api_key, password FROM $tablename WHERE coin_symbol = %s", $coin_type));
-
-
-        if ($sql) {
-            $api_key = decrypt_data($sql->api_key);
-            $api_password = decrypt_data($sql->password);
-        }
         // --- [START] Direct API check (Active fallback alongside Webhook) ---
         if ($order_statusData == COINREMITTER_INV_PENDING || $order_statusData == COINREMITTER_INV_UNDER_PAID) {
-
-            $transaction_details = create_transaction_check($address, $api_key, $api_password); //api call
-
-            $webhookTrandata = (is_array($transaction_details) && isset($transaction_details['data'])) ? $transaction_details['data'] : array();
-            $address = isset($webhookTrandata['address']) ? $webhookTrandata['address'] : $address;
-            $required_confirmations = isset($webhookTrandata['required_confirmations']) ? intval($webhookTrandata['required_confirmations']) : 3;
-            $coin = isset($webhookTrandata['coin_name']) ? $webhookTrandata['coin_name'] : $coin_type;
-            $coin_symbol = isset($webhookTrandata['coin_symbol']) ? $webhookTrandata['coin_symbol'] : $coin_type;
-            $transactions = (isset($webhookTrandata['transactions']) && is_array($webhookTrandata['transactions'])) ? $webhookTrandata['transactions'] : array();
+            $fetched                = coinremitter_fetch_address_transactions($address, $coin_type);
+            $address                = $fetched['address'];
+            $required_confirmations = $fetched['required_confirmations'];
+            $coin                   = $fetched['coin_name'];
+            $coin_symbol            = $fetched['coin_symbol'];
+            $transactions           = $fetched['transactions'];
 
             if (!empty($transactions)) {
-                $sql_trx = "SELECT * FROM " . $wpdb->prefix . "coinremitter_transactions WHERE order_id = %s";
-                $existing_order = $wpdb->get_results($wpdb->prepare($sql_trx, $order_id));
-                $meta_data = array();
-                $has_existing_order = false;
-                if (is_array($existing_order) && count($existing_order) > 0) {
-                    $has_existing_order = true;
-                    $decoded = json_decode($existing_order[0]->meta, true);
-                    if (is_array($decoded)) {
-                        $meta_data = $decoded;
-                    }
-                }
-
-                $store_currency = !empty($get_order_data[0]->fiat_symbol) ? $get_order_data[0]->fiat_symbol : get_woocommerce_currency();
-
-                foreach ($transactions as $transaction) {
-                    if (!isset($transaction['type']) || $transaction['type'] != 'receive') {
-                        continue;
-                    }
-                    $txid = $transaction['txid'];
-                    $amount = floatval($transaction['amount']);
-                    $confirmations = isset($transaction['confirmations']) ? intval($transaction['confirmations']) : 0;
-                    $explorer_url = isset($transaction['explorer_url']) ? $transaction['explorer_url'] : '';
-                    $trx_date = isset($transaction['date']) ? $transaction['date'] : current_time('mysql');
-
-                    $order_crypto_req = floatval($get_order_data[0]->crypto_amount);
-                    $order_fiat_req   = floatval($get_order_data[0]->fiat_amount);
-
-                    $trx_exists = false;
-                    foreach ($meta_data as &$item) {
-                        if ($item['trx_id'] == $txid) {
-                            $trx_exists = true;
-                            $item['confirmations'] = $confirmations;
-                            if ($confirmations >= $required_confirmations) {
-                                $item['status'] = 1;
-                            }
-                            break;
-                        }
-                    }
-                    unset($item);
-
-                    if (!$trx_exists) {
-                        $new_status = ($confirmations >= $required_confirmations) ? 1 : 0;
-                        $meta_data[] = [
-                            'payment_address' => $address,
-                            'explorer_url'    => $explorer_url,
-                            'crypto_amount'   => $transaction['amount'],
-                            'coin_symbol'     => $coin_symbol,
-                            'confirmations'   => $confirmations,
-                            'coin_name'       => $coin,
-                            'fiat_symbol'     => $store_currency,
-                            'trx_id'          => $txid,
-                            'status'          => $new_status,
-                            'created_at'      => $trx_date,
-                            'updated_at'      => $trx_date,
-                        ];
-                    }
-                }
-
-                if (!empty($meta_data)) {
-                    $total_confirmed_crypto = 0;
-                    $order_crypto_req = floatval($get_order_data[0]->crypto_amount);
-                    $order_fiat_req   = floatval($get_order_data[0]->fiat_amount);
-
-                    foreach ($meta_data as $m_trx) {
-                        if (isset($m_trx['status']) && $m_trx['status'] == 1) {
-                            $total_confirmed_crypto += floatval($m_trx['crypto_amount']);
-                        }
-                    }
-
-                    $total_paid_fiat = ($order_crypto_req > 0) ? ($total_confirmed_crypto * $order_fiat_req) / $order_crypto_req : 0;
-
-                    $option_data = get_option('woocommerce_coinremitterpayments_settings');
-                    $ostatus = (!empty($option_data['ostatus']) && $option_data['ostatus'] !== 'pending') ? $option_data['ostatus'] : 'processing';
-
-                    if ($order_crypto_req > 0 && $total_confirmed_crypto >= $order_crypto_req) {
-                        if ($total_confirmed_crypto > $order_crypto_req) {
-                            $order_status_code = COINREMITTER_INV_OVER_PAID;
-                        } else {
-                            $order_status_code = COINREMITTER_INV_PAID;
-                        }
-                        $target_status = str_replace('wc-', '', $ostatus);
-                        if ($wcOrderStatus !== $target_status && $wcOrderStatus !== 'cancelled' && $wcOrderStatus !== 'refunded') {
-                            $order->update_status($target_status, __('Cryptocurrency payment received in full via CoinRemitter.', 'coinremitter-crypto-payment-gateway'));
-                        }
-                    } else if ($total_confirmed_crypto > 0) {
-                        $order_status_code = COINREMITTER_INV_UNDER_PAID;
-                        $remaining_crypto = max(0, round($order_crypto_req - $total_confirmed_crypto, 8));
-                        if (round(floatval($get_order_data[0]->paid_crypto_amount), 8) !== round($total_confirmed_crypto, 8)) {
-                            $order->add_order_note(sprintf(
-                                __('Partial cryptocurrency payment received: %s %s. Remaining pending balance: %s %s.', 'coinremitter-crypto-payment-gateway'),
-                                number_format($total_confirmed_crypto, 8, '.', ''),
-                                strtoupper($coin),
-                                number_format($remaining_crypto, 8, '.', ''),
-                                strtoupper($coin)
-                            ));
-                        }
-                    } else {
-                        $order_status_code = COINREMITTER_INV_PENDING;
-                    }
-
-                    $wpdb->update(
-                        $wpdb->prefix . 'coinremitter_orders',
-                        array(
-                            'paid_crypto_amount' => number_format($total_confirmed_crypto, 8, '.', ''),
-                            'paid_fiat_amount'   => number_format($total_paid_fiat, 2, '.', ''),
-                            'order_status'       => $order_status_code,
-                        ),
-                        array('order_id' => $order_id),
-                        array('%s', '%s', '%d'),
-                        array('%s')
-                    );
-
-                    if ($has_existing_order) {
-                        $wpdb->update(
-                            $wpdb->prefix . 'coinremitter_transactions',
-                            array('meta' => json_encode($meta_data)),
-                            array('order_id' => $order_id)
-                        );
-                    } else {
-                        $wpdb->insert(
-                            $wpdb->prefix . 'coinremitter_transactions',
-                            array(
-                                'order_id' => $order_id,
-                                'meta'     => json_encode($meta_data),
-                            )
-                        );
-                    }
-
+                $sync_result = coinremitter_sync_order_transactions(
+                    $order,
+                    $get_order_data[0],
+                    $transactions,
+                    $required_confirmations,
+                    $coin_symbol,
+                    $coin,
+                    $address
+                );
+                if (is_array($sync_result)) {
                     // Refresh order data object so table display below reflects the latest state
                     $get_order_data = $wpdb->get_results($payment_query);
                 }
             }
         }
         // --- [END] Direct API check ---
-        $expiry_date = $get_order_data[0]->expiry_date;
         $status = $get_order_data[0]->order_status;
         if ($status == COINREMITTER_INV_PENDING) {
 
@@ -680,7 +528,6 @@ if (!function_exists('coinremitter_cd_meta_box_cb')) {
 
             $order_status = "cancelled";
         }
-        $order = wc_get_order($order_id);
 
         $coin = $get_order_data[0]->coin_symbol;
         $base_currency = $get_order_data[0]->fiat_symbol;
@@ -691,10 +538,6 @@ if (!function_exists('coinremitter_cd_meta_box_cb')) {
         $invoice_url = $sss_url;
         $created_date = $get_order_data[0]->created_at;
         $expiry_date = ($get_order_data[0]->expiry_date == "" ? "-" : $get_order_data[0]->expiry_date);
-
-        if ($expiry_date != "") {
-            $diff = strtotime($expiry_date) - strtotime(gmdate('Y-m-d H:i:s'));
-        }
 
         if ($get_order_data[0]->order_id != "") {
             $paid_amount = json_decode($get_order_data[0]->paid_crypto_amount, true);
@@ -723,7 +566,6 @@ if (!function_exists('coinremitter_cd_meta_box_cb')) {
                     $explorer_url = $mdata['explorer_url'];
                     $crypto_amount = $mdata['crypto_amount'];
                     $coin_symbol = $mdata['coin_symbol'];
-                    $confirmations = $mdata['confirmations'];
                     $trx_id = $mdata['trx_id'];
                     $created_at = $mdata['created_at'];
 
@@ -735,15 +577,6 @@ if (!function_exists('coinremitter_cd_meta_box_cb')) {
                     </tr>';
                 }
             }
-        } else if (isset($payment_history) && is_array($payment_history)) {
-            foreach ($payment_history as $key => $value) {
-                $temp2 .= '<tr>
-				<td class="label greeColour"><a title="' . esc_attr(__('Transaction Details', 'coinremitter-crypto-payment-gateway') . ' - ' . $value['txid']) . '" href="' . esc_url($value['explorer_url']) . '" target="_blank"><strong>' . esc_html(substr($value['txid'], 0, 20)) . '....</strong></a></td>
-				<td> ' . esc_html(sprintf('%.8f', $value['amount']) . ' ' . $coin) . '</td>
-				<td>' . esc_html($value['date']) . '</td>
-				<td style="text-align:center"><img src="' . esc_url(plugins_url('/images/checked.gif', __FILE__)) . '"></td>
-				</tr>';
-            }
         } else {
             $temp2 .= '<tr>
 			<td colspan="4" style="text-align:center"> - </td>
@@ -752,8 +585,7 @@ if (!function_exists('coinremitter_cd_meta_box_cb')) {
 
 
         if ($overpaid_amount > 0) {
-            $box_width = '19%';
-            $overpaid_html = "<div class='inside cr_table' id='postcustomstuff' style='width:{$box_width};float:left;'><table class='wc-crpto-data'>
+            $overpaid_html = "<div class='inside cr_table' id='postcustomstuff'><table class='wc-crpto-data'>
 		<thead>
 		<tr>
 		<th style='text-align: left' colspan='2'>Overpaid Amount</th>
@@ -766,11 +598,10 @@ if (!function_exists('coinremitter_cd_meta_box_cb')) {
 		</tbody>
 		</table></div>";
         } else {
-            $box_width = '24%';
             $overpaid_html = '';
         }
 
-        $pending_html = "<div class='inside cr_table' id='postcustomstuff' style='width:{$box_width};float:left;'><table class='wc-crpto-data'>
+        $pending_html = "<div class='inside cr_table' id='postcustomstuff'><table class='wc-crpto-data'>
 		<thead>
 		<tr>
 		<th style='text-align: left' colspan='2'>Pending Amount</th>
@@ -782,7 +613,7 @@ if (!function_exists('coinremitter_cd_meta_box_cb')) {
 		</table>
 		</tbody>
 		</table></div>";
-        $desc_html = "<div class='inside cr_table' id='postcustomstuff' style='width:{$box_width};float:left;'><table class='wc-crpto-data'>
+        $desc_html = "<div class='inside cr_table' id='postcustomstuff'><table class='wc-crpto-data'>
 		<thead>
 		<tr>
 		<th style='text-align: left' colspan='2'>Description</th>
@@ -805,7 +636,7 @@ if (!function_exists('coinremitter_cd_meta_box_cb')) {
 		<tbody><tr><td><a href='" . $invoice_url . "' target='_blank'>" . $invoice_url . "</a></td></tr></tbody>
 		</table>
 		</div>";
-        $t_html = "<div class='inside cr_table' id='postcustomstuff' style='width:{$box_width};float:left;'><table class='wc-crpto-data'>
+        $t_html = "<div class='inside cr_table' id='postcustomstuff'><table class='wc-crpto-data'>
 		<thead>
 		<tr>
 		<th style='text-align: left' colspan='2'>Order Amount</th>
@@ -817,7 +648,7 @@ if (!function_exists('coinremitter_cd_meta_box_cb')) {
 		</table>
 		</tbody>
 		</table></div>";
-        $p_html = "<div class='inside cr_table' id='postcustomstuff' style='width:{$box_width};float:left;'><table class='wc-crpto-data'>
+        $p_html = "<div class='inside cr_table' id='postcustomstuff'><table class='wc-crpto-data'>
 		<thead>
 		<tr>
 		<th style='text-align: left' colspan='2'> Paid Amount</th>
@@ -864,8 +695,7 @@ if (!function_exists('coinremitter_cd_meta_box_cb')) {
 
 
 
-        $payment_html = '<div class="inside">
-		<div class="cr_table" id="postcustomstuff">
+        $payment_html = '<div class="cr_table" id="postcustomstuff">
 		<table >
 		<thead>
 		<tr>
@@ -887,17 +717,44 @@ if (!function_exists('coinremitter_cd_meta_box_cb')) {
 		</tr>
 		</tbody>
 		</table>
-		</div>
-		</div>
 		</div>';
-        echo '<style>.cr_table table {border:none !important;}</style>';
-        echo wp_kses_post($detail . $url . $desc_html . $t_html . $p_html . $pending_html . $overpaid_html . $payment_html);
+        echo '<style>
+            #my-meta-box-id .cr_table { overflow-x: auto; max-width: 100%; box-sizing: border-box; padding: 0; margin: 0 0 12px; }
+            #my-meta-box-id .cr_table table { border: none !important; width: 100%; }
+            #my-meta-box-id .cr_table a { overflow-wrap: anywhere; word-break: break-word; }
+            #my-meta-box-id .cr-meta-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 12px;
+                padding: 0;
+                margin: 0 0 12px;
+                box-sizing: border-box;
+            }
+            #my-meta-box-id .cr-meta-grid .cr_table {
+                margin: 0;
+                padding: 0;
+                min-width: 0;
+            }
+            @media (max-width: 480px) {
+                #my-meta-box-id .cr-meta-grid {
+                    grid-template-columns: 1fr;
+                }
+                #my-meta-box-id .cr_table th,
+                #my-meta-box-id .cr_table td {
+                    padding: 6px;
+                    font-size: 12px;
+                    word-break: break-word;
+                }
+            }
+        </style>';
+        $amount_boxes = '<div class="cr-meta-grid">' . $desc_html . $t_html . $p_html . $pending_html . $overpaid_html . '</div>';
+        echo wp_kses_post($detail . $url . $amount_boxes . $payment_html);
     }
 }
 
 
 
-
+    
 /**
  * Fetch supported currencies using the Coinremitter API.
  */
@@ -938,8 +795,6 @@ function calculate_min_invoice_amount($currency_data)
     $minimum_deposit_amount = $currency_data['minimum_deposit_amount'];
     $price_in_usd = $currency_data['price_in_usd'];
     $min_invoice_val = $price_in_usd * $minimum_deposit_amount;
-    // error_log('calculate_min_invoice_amount: ' . $min_invoice_val . ' minimum_deposit_amount '. $minimum_deposit_amount .' price_in_usd '. $price_in_usd);
-
     return number_format(round($min_invoice_val, 4), 8, '.', '');
 }
 
@@ -982,13 +837,7 @@ function update_wallet_data($table_name, $coin_symbol, $min_invoice_amount,$unit
     );
     $where = array('coin_symbol' => $coin_symbol);
 
-    $updated = $wpdb->update($table_name, $data, $where);
-
-    if ($updated === false) {
-        error_log("Failed to update minimum_invoice_amount for coin: $coin_symbol");
-    } else {
-        error_log("Successfully updated minimum_invoice_amount for coin: $coin_symbol to $min_invoice_amount");
-    }
+    $wpdb->update($table_name, $data, $where);
 }
 
 /**
@@ -997,7 +846,9 @@ function update_wallet_data($table_name, $coin_symbol, $min_invoice_amount,$unit
 function handle_api_response($response)
 {
     if (is_wp_error($response)) {
-        error_log('API Request Error: ' . $response->get_error_message());
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('API Request Error: ' . $response->get_error_message());
+        }
         return null;
     }
 
@@ -1053,7 +904,6 @@ function balance_request($api_key, $password, $body = array())
 
     $response = wp_remote_post($api_url, $args);    
     $response_body = wp_remote_retrieve_body($response);
-    error_log($response_body);
     return json_decode($response_body, true); // Return the decoded response
 }
 
@@ -1130,7 +980,6 @@ function createTransaction($id, $CurrAPIKey, $CurrPassword)
 {
     $trx_url = COINREMITTER_CURL . '/wallet/transaction'; 
     $userAgent = 'wordpress@' . WORDPRESS_VERSION . ', Woocommerce@'.WOOOCOMMERCE_VERSION.' crplugin@' . COINREMITTER_PLUGIN_VERSION;
-    $header[] = "Accept: application/json";
     $body = array('id' => $id);
     $args = array(
         'method'      => 'POST',
@@ -1147,14 +996,12 @@ function createTransaction($id, $CurrAPIKey, $CurrPassword)
 
     $request = wp_remote_post($trx_url, $args);
     if (is_wp_error($request) || wp_remote_retrieve_response_code($request) != 200) {
-        error_log('Error: ' . print_r($request, true));
         return false;
     }
     $response = wp_remote_retrieve_body($request);
     $check_transaction = json_decode($response, true);
 
     if (isset($check_transaction['error'])) {
-        error_log('API Error: ' . $check_transaction['error']);
         return false;
     }
     return $check_transaction;

@@ -195,10 +195,6 @@
     padding: 0;
 }
 
-#wpfooter {
-    position: unset !important;
-}
-
 .hover_text {
     position: relative;
     display: inline-block;
@@ -260,4 +256,192 @@
 }
 #adminmenu .wp-menu-image img{
     opacity: 1;
+}
+
+/* CoinRemitter Dashboard Layout (WordPress-native typography, scoped responsive grid) */
+
+.cr-dash-header,
+.cr-dash-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+.cr-dash-header .description {
+    margin: 4px 0 0;
+}
+.cr-dash-logo {
+    height: 44px;
+    width: auto;
+    max-width: 100%;
+    display: block;
+}
+.cr-dash-toolbar {
+    margin: 12px 0 16px;
+}
+.cr-dash-toolbar .subsubsub {
+    margin: 0;
+    float: none;
+}
+.cr-dash-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+.cr-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+}
+.cr-kpi-card {
+    min-width: 0;
+    margin-bottom: 0;
+    height: 100%;
+    box-sizing: border-box;
+}
+.cr-kpi-card .inside {
+    margin: 0;
+    padding: 14px 16px;
+}
+.cr-kpi-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #50575e;
+    margin-bottom: 8px;
+}
+.cr-kpi-label span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.cr-kpi-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+.cr-kpi-value {
+    font-size: 26px;
+    font-weight: 600;
+    color: #1d2327;
+    line-height: 1.15;
+}
+.cr-charts-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 16px;
+}
+.cr-chart-card {
+    min-width: 0;
+    margin-bottom: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+.cr-chart-card .hndle {
+    font-size: 14px;
+    line-height: 1.4;
+    margin: 0;
+    padding: 10px 16px;
+}
+.cr-chart-card .inside {
+    margin: 0;
+    padding: 16px;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+}
+.cr-line-svg {
+    width: 100%;
+    height: auto;
+    max-height: 290px;
+    display: block;
+    margin: 0 auto;
+}
+.cr-donut-layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    width: 100%;
+}
+.cr-donut-chart {
+    flex: 0 1 230px;
+    text-align: center;
+}
+.cr-donut-svg {
+    width: 100%;
+    height: auto;
+    max-width: 230px;
+    display: block;
+    margin: 0 auto;
+}
+.cr-donut-legend {
+    flex: 1 1 190px;
+    min-width: 0;
+}
+.cr-donut-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.cr-donut-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    margin: 0;
+    font-size: 14px;
+    color: #1d2327;
+    cursor: pointer;
+}
+.cr-donut-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+.cr-donut-empty {
+    margin: 0;
+    color: #646970;
+}
+#cr-chart-tooltip {
+    display: none;
+    position: fixed;
+    pointer-events: none;
+    z-index: 99999;
+    white-space: nowrap;
+    background: #1d2327;
+    color: #ffffff;
+    font-size: 12px;
+    line-height: 1.4;
+    padding: 5px 8px;
+    border-radius: 4px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+@media (max-width: 1199px) {
+    .cr-kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+@media (max-width: 959px) {
+    .cr-charts-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (max-width: 782px) {
+    .cr-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
 }

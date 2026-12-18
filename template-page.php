@@ -15,9 +15,7 @@ get_header();
         exit;
     }
 
-    $used_coupons = method_exists($order, 'get_coupon_codes') ? $order->get_coupon_codes() : $order->get_used_coupons();
     $items = $order->get_items();
-    $order_status = $order->get_status();
     $symbol = get_woocommerce_currency_symbol();
     $order_items = '';
     $position = get_option('woocommerce_currency_pos');
@@ -54,13 +52,13 @@ get_header();
                   <div class="order_summary d-flex flex-column"><div class="product_details">
                                           <div class="product_details_img">
                                               <div class="image flex-shrink-0 product_images">
-                                                 ' . $product->get_image() . '
+                                                 ' . wp_kses_post($product->get_image()) . '
                                               </div>
-                                              <p class="mb-0 invoice-label">' . $item->get_name() . '</p>
+                                              <p class="mb-0 invoice-label">' . esc_html($item->get_name()) . '</p>
                                           </div>
                                           <div class="product_sum">
-                                              <span class="bg-light px-2 rounded fw-bold">' . $item->get_quantity() . 'X</span>
-                                              <span class="fw-bold">' . $formatted_price . '</span>
+                                              <span class="bg-light px-2 rounded fw-bold">' . absint($item->get_quantity()) . 'X</span>
+                                              <span class="fw-bold">' . esc_html($formatted_price) . '</span>
                                           </div>
                                       </div></div>';
     }
@@ -161,7 +159,7 @@ get_header();
          <div class="row align-items-center fw-semibold">
              <div class="p-0">
                 <div class="order-head">
-                    <h2>Order Invoice #<?php echo $order_id  ?></h2>
+                    <h2>Order Invoice #<?php echo absint($order_id); ?></h2>
                     <div class="d-flex align-items-center gap-2">
                         <span id="timer_status"></span>
                         <button class="timing-tooltip-btn">
@@ -191,13 +189,13 @@ get_header();
                          <h4 class="title fw-semi-bold">Payment Info</h4>
                          <div class="flex-xl-row payment-info-sub">
                              <div class="qr text-center">
-                                 <img src="<?php echo $get_order_data[0]->qr_code ?>">
+                                 <img src="<?php echo esc_url($get_order_data[0]->qr_code); ?>">
                              </div>
                              <div class="payment-info-wrapper">
                                  <div class="mb-3">
                                      <span>Amount</span>
                                      <div class="payment-info amount_copy">
-                                         <h4 data-copy-amount="<?php echo $formatted_priceAmount ?>"><?php echo $formatted_priceAmount . ' ' . $get_order_data[0]->coin_symbol ?></h4>
+                                         <h4 data-copy-amount="<?php echo esc_attr($formatted_priceAmount); ?>"><?php echo esc_html($formatted_priceAmount . ' ' . $get_order_data[0]->coin_symbol); ?></h4>
                                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
                                              xmlns="http://www.w3.org/2000/svg">
                                              <path
@@ -209,7 +207,7 @@ get_header();
                                  <div>
                                      <span>Address</span>
                                      <div class="payment-info addr_copy">
-                                         <h4 data-copy-detail="<?php echo $get_order_data[0]->payment_address ?>" id="order_addr"><?php echo $get_order_data[0]->payment_address ?></h4>
+                                         <h4 data-copy-detail="<?php echo esc_attr($get_order_data[0]->payment_address); ?>" id="order_addr"><?php echo esc_html($get_order_data[0]->payment_address); ?></h4>
 
                                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
                                              xmlns="http://www.w3.org/2000/svg">
@@ -244,12 +242,12 @@ get_header();
                          <div class="bg-light d-flex rounded flex-column flex-xl-row">
                              <div class="col paid-amount">
                                  <h5>Paid Amount</h5>
-                                 <strong class="m-0 font-bold"><span id="paid_amount"> <?php echo $formatted_pricepadAmount_paid ?></span> <sup id="coin_symbol"><?php echo $get_order_data[0]->coin_symbol ?> </sup></strong>
+                                 <strong class="m-0 font-bold"><span id="paid_amount"> <?php echo esc_html($formatted_pricepadAmount_paid); ?></span> <sup id="coin_symbol"><?php echo esc_html($get_order_data[0]->coin_symbol); ?> </sup></strong>
                              </div>
                              <div class="vr my-3 d-xl-block d-none"></div>
                              <div class="col paid-amount">
                                  <h5>Pending Amount</h5>
-                                 <strong class="m-0" ><span id="padding_amount"><?php echo $formatted_pricepadAmount ?> </span> <sup id="coin_symbol"><?php echo $get_order_data[0]->coin_symbol ?> </sup></strong>
+                                 <strong class="m-0" ><span id="padding_amount"><?php echo esc_html($formatted_pricepadAmount); ?> </span> <sup id="coin_symbol"><?php echo esc_html($get_order_data[0]->coin_symbol); ?> </sup></strong>
                              </div>
                          </div>
                      </div>
@@ -266,7 +264,7 @@ get_header();
                                      <div class="d-flex justify-content-sm-between gap-1 text-secondary invoice-label-text"><span>Name</span> <span>:</span></div>
                                  </div>
                                  <div class="col-sm-9">
-                                     <div class="d-flex justify-content-sm-between gap-1 invoice-label"><?php echo $order->get_billing_first_name() ?></div>
+                                     <div class="d-flex justify-content-sm-between gap-1 invoice-label"><?php echo esc_html($order->get_billing_first_name()); ?></div>
                                  </div>
                              </div>
                          </div>
@@ -276,7 +274,7 @@ get_header();
                                      <div class="d-flex justify-content-sm-between gap-1 text-secondary invoice-label-text"><span>Address</span> <span>:</span></div>
                                  </div>
                                  <div class="col-sm-9">
-                                     <div class="d-flex justify-content-sm-between gap-1 invoice-label"><?php echo $order->get_billing_address_1() ?></div>
+                                     <div class="d-flex justify-content-sm-between gap-1 invoice-label"><?php echo esc_html($order->get_billing_address_1()); ?></div>
                                  </div>
                              </div>
                          </div>
@@ -286,7 +284,7 @@ get_header();
                                      <div class="d-flex justify-content-sm-between gap-1 text-secondary invoice-label-text"><span>Email</span> <span>:</span></div>
                                  </div>
                                  <div class="col-sm-9">
-                                     <div class="d-flex justify-content-sm-between gap-1 invoice-label"><?php echo $order->get_billing_email() ?></div>
+                                     <div class="d-flex justify-content-sm-between gap-1 invoice-label"><?php echo esc_html($order->get_billing_email()); ?></div>
                                  </div>
                              </div>
                          </div>
@@ -299,7 +297,7 @@ get_header();
                                      <div class="d-flex justify-content-sm-between gap-1 text-secondary invoice-label-text"><span>Name</span> <span>:</span></div>
                                  </div>
                                  <div class="col-sm-9">
-                                     <div class="d-flex justify-content-sm-between gap-1 invoice-label"><?php echo $order->get_shipping_first_name() ?> </div>
+                                     <div class="d-flex justify-content-sm-between gap-1 invoice-label"><?php echo esc_html($order->get_shipping_first_name()); ?> </div>
                                  </div>
                              </div>
                          </div>
@@ -310,7 +308,7 @@ get_header();
                                  </div>
                                  <div class="col-sm-9">
                                      <div class="d-flex justify-content-sm-between gap-1 invoice-label">
-                                         <?php echo $order->get_shipping_address_1() ?>
+                                         <?php echo esc_html($order->get_shipping_address_1()); ?>
                                      </div>
                                  </div>
                              </div>
@@ -321,40 +319,40 @@ get_header();
                                      <div class="d-flex justify-content-sm-between gap-1 text-secondary invoice-label-text"><span>Email</span> <span>:</span></div>
                                  </div>
                                  <div class="col-sm-9">
-                                     <div class="d-flex justify-content-sm-between gap-1 invoice-label"><?php echo $order->get_billing_email() ?></div>
+                                     <div class="d-flex justify-content-sm-between gap-1 invoice-label"><?php echo esc_html($order->get_billing_email()); ?></div>
                                  </div>
                              </div>
                          </div>
                      </div>
                      <div class="bg-white p-3 main-payment-info border-0">
                          <h4 class="title fw-semi-bold">Order Summary</h4>
-                         <?php echo $order_items ?>
+                         <?php echo wp_kses_post($order_items); ?>
                          <div class="border-dashed border-secondary my-3"></div>
                          <div class="d-flex flex-column gap-2 border-bottom pb-3 border-dark mb-2">
                              <div class=" invoice_main_total">
                                  <span class="text-secondary invoice-label-text">Total</span>
-                                 <strong><?php echo $formatted_price_cur ?></strong>
+                                 <strong><?php echo esc_html($formatted_price_cur); ?></strong>
                              </div>
                              <div class=" invoice_main_total">
                                  <span class="text-secondary invoice-label-text">coupon</span>
                                  <strong><?php if($discount_amount){
-                                        echo '-'.$formattedDis_price;
+                                        echo '-' . esc_html($formattedDis_price);
                                  } else {
-                                        echo $formattedDis_price;
+                                        echo esc_html($formattedDis_price);
                                  } ?> </strong>
                              </div>
                              <div class=" invoice_main_total">
                                  <span class="text-secondary invoice-label-text">Total Taxes</span>
-                                 <strong><?php echo $formatted_price_cur_tax ?> </strong>
+                                 <strong><?php echo esc_html($formatted_price_cur_tax); ?> </strong>
                              </div>
                              <div class=" invoice_main_total">
                                  <span class="text-secondary invoice-label-text">Shipping Fee</span>
-                                 <strong><?php echo $formatted_price_cur_ship ?> </strong>
+                                 <strong><?php echo esc_html($formatted_price_cur_ship); ?> </strong>
                              </div>
                          </div>
                          <div class=" invoice_main_total">
                              <strong> Grand Total </strong>
-                             <strong> <?php echo $formatted_price_cur_total ?> </strong>
+                             <strong> <?php echo esc_html($formatted_price_cur_total); ?> </strong>
                          </div>
                      </div>
                  </div>
@@ -363,7 +361,7 @@ get_header();
      </div>
  </div>
 
- <input type="hidden" id="base_url" value="<?php echo site_url() ?>"><input type="hidden" id="order_id" value="<?php echo $order_id ?>"><input type="hidden" id="order_key" value="<?php echo $order_key ?>">
+ <input type="hidden" id="base_url" value="<?php echo esc_url(site_url()); ?>"><input type="hidden" id="order_id" value="<?php echo absint($order_id); ?>"><input type="hidden" id="order_key" value="<?php echo esc_attr($order_key); ?>">
  <div class="cr-plugin-copy">
      <p>Copied Successfully.</p>
  </div>
