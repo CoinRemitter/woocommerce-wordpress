@@ -133,6 +133,14 @@ function coinremitter_sync_order_transactions(
     $coin_symbol            = sanitize_text_field((string) $coin_symbol);
     $coin_name              = sanitize_text_field((string) $coin_name);
     $payment_address        = sanitize_text_field((string) $payment_address);
+
+    // Defense-in-depth: ensure caller-supplied address and coin match the DB order row
+    if (!empty($order_data->payment_address) && strtolower(trim($payment_address)) !== strtolower(trim((string) $order_data->payment_address))) {
+        return false;
+    }
+    if (!empty($order_data->coin_symbol) && strtoupper(trim($coin_symbol)) !== strtoupper(trim((string) $order_data->coin_symbol))) {
+        return false;
+    }
     $order_crypto_req       = number_format(floatval($order_data->crypto_amount), 8, '.', '');
     $order_fiat_req         = floatval($order_data->fiat_amount);
     $store_currency         = !empty($order_data->fiat_symbol)

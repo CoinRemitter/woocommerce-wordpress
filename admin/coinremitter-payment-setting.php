@@ -488,19 +488,26 @@ if (!function_exists('coinremitter_cd_meta_box_cb')) {
         // --- [START] Direct API check (Active fallback alongside Webhook) ---
         if ($order_statusData == COINREMITTER_INV_PENDING || $order_statusData == COINREMITTER_INV_UNDER_PAID) {
             $fetched                = coinremitter_fetch_address_transactions($address, $coin_type);
-            $address                = $fetched['address'];
             $required_confirmations = $fetched['required_confirmations'];
             $coin                   = $fetched['coin_name'];
-            $coin_symbol            = $fetched['coin_symbol'];
             $transactions           = $fetched['transactions'];
 
-            if (!empty($transactions)) {
+            $address_matches = empty($fetched['address']) || empty($address)
+                || strtolower(trim($fetched['address'])) === strtolower(trim($address));
+            $coin_matches    = empty($fetched['coin_symbol']) || empty($coin_type)
+                || strtoupper(trim($fetched['coin_symbol'])) === strtoupper(trim($coin_type));
+
+            if (!$address_matches || !$coin_matches) {
+                if (defined('WP_DEBUG') && WP_DEBUG) {
+                    error_log('CoinRemitter Admin Sync: Address/Coin mismatch. API: ' . $fetched['coin_symbol'] . ' / ' . $fetched['address'] . ' vs DB: ' . $coin_type . ' / ' . $address);
+                }
+            } elseif (!empty($transactions)) {
                 $sync_result = coinremitter_sync_order_transactions(
                     $order,
                     $get_order_data[0],
                     $transactions,
                     $required_confirmations,
-                    $coin_symbol,
+                    $coin_type,
                     $coin,
                     $address
                 );
