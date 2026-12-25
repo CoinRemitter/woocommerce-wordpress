@@ -169,9 +169,15 @@ final class My_Custom_Gateway_Blocks extends AbstractPaymentMethodType
                 $exchange_rate_multiplier = (isset($sql_wallet->exchange_rate_multiplier) && floatval($sql_wallet->exchange_rate_multiplier) > 0) ? floatval($sql_wallet->exchange_rate_multiplier) : 1;
 
                 $total_amount = $main_total * $exchange_rate_multiplier;
+                $currancy_type = get_woocommerce_currency();
 
                 $unit_fiat_amount = isset($sql_wallet->unit_fiat_amount) ? floatval($sql_wallet->unit_fiat_amount) : 0;
-                $convert_amount = ($unit_fiat_amount > 0) ? ($total_amount / $unit_fiat_amount) : 0;
+                if ($unit_fiat_amount > 0) {
+                    $convert_amount = $total_amount / $unit_fiat_amount;
+                } else {
+                    $result_arr = fiat_cryoto($total_amount, $currancy_type, $v);
+                    $convert_amount = (is_array($result_arr) && isset($result_arr['data'][0]['price'])) ? floatval($result_arr['data'][0]['price']) : 0;
+                }
                 $coin_name = isset($sql_wallet->coin_name) ? $sql_wallet->coin_name : strtoupper($v);
                 $usd_am_currency = number_format($convert_amount, 8, '.', '');
                 $escaped_v = esc_attr($v);

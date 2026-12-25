@@ -293,16 +293,16 @@ function coinremitter_wp_page_summary()
                         $wallet_coin = $resultArr['data'];
                         $wallet_image = cr_get_coin_logo_url($coin_symbol);
                         $wal_img = '<img src="' . esc_url($wallet_image) . '" alt="' . esc_attr($coin_symbol) . '" style="width: 10%;">';
-                        $coin_nmame = '<sup> ' . $coin_symbol . '</sup>';
+                        $coin_nmame = '<sup> ' . esc_html($coin_symbol) . '</sup>';
                         $data[] = array(
                             'id' => $wallet_id,
-                            'wallet_name' => $wallet_name,
+                            'wallet_name' => esc_html($wallet_name),
                             'wallet_image' => $wal_img,
                             'coin_symbol'           => $coin_symbol,
-                            'balance'               => $wallet_coin['balance'] . $coin_nmame,
-                            'api_key'               => $api_key,
-                            'minimum_invoice_amount' => $minimum_invoice_amount .' '. $currancy_type,
-                            'exchange_rate_multiplier' => $exchange_rate_multiplier
+                            'balance'               => esc_html($wallet_coin['balance']) . $coin_nmame,
+                            'api_key'               => esc_html($api_key),
+                            'minimum_invoice_amount' => esc_html($minimum_invoice_amount . ' ' . $currancy_type),
+                            'exchange_rate_multiplier' => esc_html($exchange_rate_multiplier)
                         );
                     } else {
                         // Handle cases where no data is returned from the API
@@ -310,9 +310,9 @@ function coinremitter_wp_page_summary()
                             'id' => $wallet_id,
                             'coin_symbol'           => $coin_symbol,
                             'balance'               => 'N/A',
-                            'api_key'               => $api_key,
-                            'minimum_invoice_amount' => $minimum_invoice_amount,
-                            'exchange_rate_multiplier' => $exchange_rate_multiplier
+                            'api_key'               => esc_html($api_key),
+                            'minimum_invoice_amount' => esc_html($minimum_invoice_amount),
+                            'exchange_rate_multiplier' => esc_html($exchange_rate_multiplier)
                         );
                     }
                 }
@@ -347,7 +347,7 @@ function coinremitter_wp_page_summary()
                 </div>
                 <div class="col-12 col-md-4">
                     <div class="coinremitterlogo">
-                        <a href="https://coinremitter.com/" target="_blank"><img title="CRYPTO-CURRENCY PAYMENT GATEWAY" src="<?php echo CR_PLUGIN_PATH . 'images/coinremitter.png'; ?>" border="0"></a>
+                        <a href="https://coinremitter.com/" target="_blank"><img title="CRYPTO-CURRENCY PAYMENT GATEWAY" src="<?php echo esc_url(CR_PLUGIN_PATH . 'images/coinremitter.png'); ?>" border="0"></a>
                     </div>
                 </div>
             </div>

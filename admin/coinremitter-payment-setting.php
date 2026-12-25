@@ -64,7 +64,7 @@ function coinremitter_wp_payment_gateways()
             if (!empty($post_data)) {
                 if (isset($post_data['woocommerce_coinremitterpayments_invoice_expiry']) && !preg_match('/^[0-9]+$/', $post_data['woocommerce_coinremitterpayments_invoice_expiry'])) {
                     $this->add_notice('Invoice expiry only accepts numbers', 'error');
-                } else if (isset($post_data['woocommerce_coinremitterpayments_invoice_expiry']) && $post_data['woocommerce_coinremitterpayments_invoice_expiry'] < 0 || $post_data['woocommerce_coinremitterpayments_invoice_expiry'] > 10080) {
+                } else if (isset($post_data['woocommerce_coinremitterpayments_invoice_expiry']) && ($post_data['woocommerce_coinremitterpayments_invoice_expiry'] < 0 || $post_data['woocommerce_coinremitterpayments_invoice_expiry'] > 1440)) {
                     $this->add_notice('Invoice expiry minutes should be 0 to 10080', 'error');
                 } else {
                     foreach ($this->get_form_fields() as $key => $field) {
@@ -178,7 +178,7 @@ function coinremitter_wp_payment_gateways()
                 $html = '';
                 $html .= '<div>';
                 $html .= '<input type="hidden" rel="" name="currency_type" id="currency_type" value="" >';
-                $html .= '<input type="hidden" rel="" name="site_url" id="site_url" value="' . site_url() . '" >';
+                $html .= '<input type="hidden" rel="" name="site_url" id="site_url" value="' . esc_url(site_url()) . '" >';
                 $html .= '</div>';
                 $available_coins = array();
                 $cryptobox_localisation_coinremitter    = array(
@@ -415,7 +415,7 @@ function coinremitter_wp_table_create()
     $transaction_sql = "CREATE TABLE IF NOT EXISTS $transaction_table (
         id INT(11) NOT NULL AUTO_INCREMENT,
         order_id VARCHAR(255) NOT NULL,
-        user_id VARCHAR(20) NOT NULL,
+        user_id VARCHAR(20) NOT NULL DEFAULT '',
         meta TEXT NULL,
         PRIMARY KEY (id)
     ) $charset_collate ";
@@ -533,7 +533,7 @@ if (!function_exists('coinremitter_cd_meta_box_cb')) {
             $order_status = "Paid";
         } else if ($status == COINREMITTER_INV_EXPIRED) {
 
-            $order_status = "cancelled";
+            $order_status = "Expired";
         }
 
         $coin = $get_order_data[0]->coin_symbol;
@@ -628,7 +628,7 @@ if (!function_exists('coinremitter_cd_meta_box_cb')) {
 		</thead>
 		<tbody>
 		<table class='wc-crpto-data'>
-		<tbody><tr><td>" . $order_id . "</td></tr></tbody>
+		<tbody><tr><td>" . esc_html($order_id) . "</td></tr></tbody>
 		</table>
 		</tbody>
 		</table></div>";
@@ -640,7 +640,7 @@ if (!function_exists('coinremitter_cd_meta_box_cb')) {
 		<th style='text-align: left'>Invoice Url</th>
 		</tr>
 		</thead>
-		<tbody><tr><td><a href='" . $invoice_url . "' target='_blank'>" . $invoice_url . "</a></td></tr></tbody>
+		<tbody><tr><td><a href='" . esc_url($invoice_url) . "' target='_blank'>" . esc_html($invoice_url) . "</a></td></tr></tbody>
 		</table>
 		</div>";
         $t_html = "<div class='inside cr_table' id='postcustomstuff'><table class='wc-crpto-data'>
@@ -687,12 +687,12 @@ if (!function_exists('coinremitter_cd_meta_box_cb')) {
 		</thead>
 		<tbody>
 		<tr>
-		<td>#" . $order_id . "</td>
-		<td>" . $base_currency . "</td>
-		<td>" . $coin . "</td>
-		<td>" . $order_status . "</td>
-		<td>" . $created_date . "</td>
-		<td>" . $expiry_date . "</td>
+		<td>#" . esc_html($order_id) . "</td>
+		<td>" . esc_html($base_currency) . "</td>
+		<td>" . esc_html($coin) . "</td>
+		<td>" . esc_html($order_status) . "</td>
+		<td>" . esc_html($created_date) . "</td>
+		<td>" . esc_html($expiry_date) . "</td>
 
 		</tr>
 		</tbody>
@@ -761,7 +761,7 @@ if (!function_exists('coinremitter_cd_meta_box_cb')) {
 
 
 
-    
+
 /**
  * Fetch supported currencies using the Coinremitter API.
  */

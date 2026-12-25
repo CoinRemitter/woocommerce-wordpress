@@ -3,7 +3,6 @@ if (!defined('ABSPATH')) {
     exit;
 }
 /* Template Name: cr Template */
-get_header();
     
     global $wpdb;
     $order_key = isset($_GET['key']) ? sanitize_text_field($_GET['key']) : '';
@@ -107,11 +106,13 @@ get_header();
         $url = $order->get_checkout_order_received_url();
         wp_safe_redirect($url);
         exit;
-    } else if ($get_order_data[0]->order_status == COINREMITTER_INV_EXPIRED || $order->get_status() == 'cancelled') {
+    } else if ($get_order_data[0]->order_status == COINREMITTER_INV_EXPIRED || in_array($order->get_status(), array('cancelled', 'refunded'), true)) {
         $url = $order->get_cancel_order_url();
         wp_safe_redirect($url);
         exit;
     }
+
+    get_header();
 
     $discount_amount = $order->get_discount_total();
     $dis_price = number_format($discount_amount, $decimals, $decimal_separator, $thousand_separator);
@@ -242,12 +243,12 @@ get_header();
                          <div class="bg-light d-flex rounded flex-column flex-xl-row">
                              <div class="col paid-amount">
                                  <h5>Paid Amount</h5>
-                                 <strong class="m-0 font-bold"><span id="paid_amount"> <?php echo esc_html($formatted_pricepadAmount_paid); ?></span> <sup id="coin_symbol"><?php echo esc_html($get_order_data[0]->coin_symbol); ?> </sup></strong>
+                                 <strong class="m-0 font-bold"><span id="paid_amount"> <?php echo esc_html($formatted_pricepadAmount_paid); ?></span> <sup class="coin_symbol"><?php echo esc_html($get_order_data[0]->coin_symbol); ?> </sup></strong>
                              </div>
                              <div class="vr my-3 d-xl-block d-none"></div>
                              <div class="col paid-amount">
                                  <h5>Pending Amount</h5>
-                                 <strong class="m-0" ><span id="padding_amount"><?php echo esc_html($formatted_pricepadAmount); ?> </span> <sup id="coin_symbol"><?php echo esc_html($get_order_data[0]->coin_symbol); ?> </sup></strong>
+                                 <strong class="m-0" ><span id="padding_amount"><?php echo esc_html($formatted_pricepadAmount); ?> </span> <sup class="coin_symbol"><?php echo esc_html($get_order_data[0]->coin_symbol); ?> </sup></strong>
                              </div>
                          </div>
                      </div>

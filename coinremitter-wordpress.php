@@ -4,7 +4,7 @@
 Plugin Name:        CoinRemitter Crypto Payment Gateway
 Plugin URI:         https://coinremitter.com/plugins
 Description:        <a href="https://coinremitter.com">coinremitter.com</a> CoinRemitter Crypto Payment Gateway.
-Version:            1.2.4
+Version:            1.2.5
 Author:             CoinRemitter
 Author URI:         https://coinremitter.com
 Requires Plugins:   woocommerce
@@ -42,7 +42,7 @@ if (!defined('COINREMITTER_SKEY')) {
     define('COINREMITTER_SKEY', 'coinremitterdata');
 }
 define('COINREMITTER_CURL', 'https://api.coinremitter.com/v1');
-DEFINE('COINREMITTER_PLUGIN_VERSION', '1.2.4');
+DEFINE('COINREMITTER_PLUGIN_VERSION', '1.2.5');
 DEFINE('WORDPRESS_VERSION', $wordpress_version);
 DEFINE('WOOOCOMMERCE_VERSION', $woocommerce_version);
 define('COINREMITTERWC', 'coinremitter-woocommerce');
@@ -122,8 +122,49 @@ add_action('init', 'coinremitter_wp_schedule_crons');
 register_deactivation_hook(__FILE__, 'coinremitter_clear_scheduled_crons');
 add_action('admin_notices', 'coinremitter_webhook_admin_notice');
 add_action('woocommerce_order_status_cancelled', 'coinremitter_sync_wc_order_cancelled', 10, 2);
+add_action('woocommerce_order_status_refunded', 'coinremitter_sync_wc_order_refunded', 10, 2);
 add_action('before_delete_post', 'coinremitter_delete_order_records_legacy');
 add_action('woocommerce_before_delete_order', 'coinremitter_delete_order_records');
+
+/**
+ * Sync CoinRemitter order status to EXPIRED for specific CoinRemitter statuses.
+ *
+ * @param int           $order_id           WooCommerce order ID.
+ * @param WC_Order|null $order              WooCommerce order object.
+ * @param int[]         $statuses_to_expire CoinRemitter order_status values to expire.
+ */
+function coinremitter_expire_order_statuses($order_id, $order, $statuses_to_expire)
+{
+    global $wpdb;
+
+    if (empty($statuses_to_expire)) {
+        return;
+    }
+
+    if (!$order || !is_a($order, 'WC_Order')) {
+        $order = wc_get_order($order_id);
+    }
+    if (!$order || $order->get_payment_method() !== 'coinremitterpayments') {
+        return;
+    }
+
+    $table        = $wpdb->prefix . 'coinremitter_orders';
+    $placeholders = implode(', ', array_fill(0, count($statuses_to_expire), '%d'));
+    $params       = array_merge(
+        array(COINREMITTER_INV_EXPIRED, (int) $order_id),
+        array_map('intval', $statuses_to_expire)
+    );
+
+    $wpdb->query(
+        $wpdb->prepare(
+            "UPDATE {$table}
+             SET order_status = %d
+             WHERE order_id = %d
+               AND order_status IN ({$placeholders})",
+            $params
+        )
+    );
+}
 
 /**
  * Sync CoinRemitter order status to EXPIRED when a WooCommerce order is cancelled.
@@ -133,27 +174,26 @@ add_action('woocommerce_before_delete_order', 'coinremitter_delete_order_records
  */
 function coinremitter_sync_wc_order_cancelled($order_id, $order = null)
 {
-    global $wpdb;
+    coinremitter_expire_order_statuses(
+        $order_id,
+        $order,
+        array(COINREMITTER_INV_PENDING, COINREMITTER_INV_UNDER_PAID)
+    );
+}
 
-    if (!$order || !is_a($order, 'WC_Order')) {
-        $order = wc_get_order($order_id);
-    }
-    if (!$order || $order->get_payment_method() !== 'coinremitterpayments') {
-        return;
-    }
-
-    $table = $wpdb->prefix . 'coinremitter_orders';
-    $wpdb->query(
-        $wpdb->prepare(
-            "UPDATE {$table}
-             SET order_status = %d
-             WHERE order_id = %d
-               AND order_status IN (%d, %d)",
-            COINREMITTER_INV_EXPIRED,
-            (int) $order_id,
-            COINREMITTER_INV_PENDING,
-            COINREMITTER_INV_UNDER_PAID
-        )
+/**
+ * Sync CoinRemitter PENDING order status to EXPIRED when a WooCommerce order is refunded.
+ * Keeps PAID, OVER_PAID, and UNDER_PAID statuses unchanged.
+ *
+ * @param int           $order_id WooCommerce order ID.
+ * @param WC_Order|null $order    WooCommerce order object.
+ */
+function coinremitter_sync_wc_order_refunded($order_id, $order = null)
+{
+    coinremitter_expire_order_statuses(
+        $order_id,
+        $order,
+        array(COINREMITTER_INV_PENDING)
     );
 }
 

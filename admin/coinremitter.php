@@ -153,7 +153,7 @@ function coinremitter_wp_wallet_add()
     }
 
     if (floatval($minimum_invoice_amount) < floatval($minInvoiceValInFiat)) {
-        $Result['msg'] = 'The minimum order value must be atleast <span>' . $minInvoiceValInFiat . ' ' . $currancy_type . '.</span>';
+        $Result['msg'] = 'The minimum order value must be atleast ' . $minInvoiceValInFiat . ' ' . $currancy_type . '.';
         $Result['flag'] = 0;
         wp_send_json($Result);
     }
@@ -290,7 +290,7 @@ function coinremitter_wp_wallet_edit()
     }
 
     if (floatval($invoice) < floatval($minInvoiceValInFiat)) {
-        $Result['msg'] = 'The minimum order value must be atleast <span>' . $minInvoiceValInFiat . ' ' . $currancy_type . '.</span>';
+        $Result['msg'] = 'The minimum order value must be atleast ' . $minInvoiceValInFiat . ' ' . $currancy_type . '.';
         $Result['flag'] = 0;
         wp_send_json($Result);
     }

@@ -128,7 +128,7 @@ function makeTimer() {
                     }
                 }
                 jQuery("#Webhook_history").html(html.data);
-                jQuery("#coin_symbol").html(html.coin_symbol);
+                jQuery(".coin_symbol").html(html.coin_symbol);
                 jQuery("#paid_amount").html(html.paid_amount);
                 jQuery("#padding_amount").html(html.padding_amount);
             } else if (html.flag == 2) {
@@ -150,7 +150,7 @@ function makeTimer() {
                     jQuery("#padding_amount").html(html.padding_amount);
                 }
                 if (html.coin_symbol) {
-                    jQuery("#coin_symbol").html(html.coin_symbol);
+                    jQuery(".coin_symbol").html(html.coin_symbol);
                 }
 
                 // 2. Stop countdown timer & show confirmation banner

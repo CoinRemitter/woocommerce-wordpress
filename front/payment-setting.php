@@ -370,7 +370,7 @@ function coinremitter_webhook_data()
 
     $wcOrderStatus = $order->get_status();
 
-    if ($order_data->order_status == COINREMITTER_INV_EXPIRED || $wcOrderStatus == 'cancelled') {
+    if ($order_data->order_status == COINREMITTER_INV_EXPIRED || in_array($wcOrderStatus, array('cancelled', 'refunded'), true)) {
         $url = method_exists($order, 'get_cancel_order_url_raw') ? $order->get_cancel_order_url_raw() : $order->get_cancel_order_url();
         $Result['link'] = $url;
         $Result['flag'] = '2';
@@ -463,7 +463,7 @@ function coinremitter_webhook_data()
                 $diff = $seconds . " second(s) ago";
             }
 
-            $c_date = date("M d, Y H:i:s", strtotime($create_date));
+            $c_date = date("M d, Y H:i:s", $create_date);
 
             if ($transaction['status'] == 1) {
                 $icon = '<div class="cr-plugin-history-ico" title="Payment Confirmed" >
@@ -574,7 +574,7 @@ function coinremitter_webhook_data()
         $Result['expiry'] = $noexpitytime;
         $Result['data'] = $web_hook_data;
         wp_send_json($Result);
-    } else if (!empty($get_order_data) && ($current_order_status == COINREMITTER_INV_EXPIRED || $order->get_status() == 'cancelled')) {
+    } else if (!empty($get_order_data) && ($current_order_status == COINREMITTER_INV_EXPIRED || in_array($order->get_status(), array('cancelled', 'refunded'), true))) {
         $url = method_exists($order, 'get_cancel_order_url_raw') ? $order->get_cancel_order_url_raw() : $order->get_cancel_order_url();
         $Result['link'] = $url;
         $Result['flag'] = '2';
@@ -708,6 +708,7 @@ function coinremitter_thank_you_field_display_cust_order_meta($d)
     // Get Woo order status
     $woo_status = $d->get_status(); // e.g., 'completed', 'pending', 'cancelled'
 
+    $order_status = "";
     if ($woo_status === 'cancelled') {
         $order_status = "Cancelled";
     } else {
@@ -720,6 +721,8 @@ function coinremitter_thank_you_field_display_cust_order_meta($d)
             $order_status = "Over paid";
         } else if ($status == COINREMITTER_INV_PAID) {
             $order_status = "Paid";
+        } else if ($status == COINREMITTER_INV_EXPIRED) {
+            $order_status = "Expired";
         }
     }
 
@@ -752,7 +755,7 @@ function coinremitter_thank_you_field_display_cust_order_meta($d)
 
                     <?php if ($order_status === "Paid") { ?>
                         <div class="alert alert-success mt-2 py-1 mb-0"><?php echo esc_html($order_status); ?></div>
-                    <?php } elseif ($order_status === "Cancelled") { ?>
+                    <?php } elseif ($order_status === "Cancelled" || $order_status === "Expired") { ?>
                         <div class="alert alert-danger mt-2 py-1 mb-0"><?php echo esc_html($order_status); ?></div>
                     <?php } else { ?>
                         <div class="alert alert-primary mt-2 py-1 mb-0"><?php echo esc_html($order_status); ?></div>

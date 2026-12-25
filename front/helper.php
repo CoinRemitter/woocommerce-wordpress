@@ -58,7 +58,7 @@ function coinremitter_fetch_address_transactions($address, $coin_symbol)
     $wallets_table = $wpdb->prefix . 'coinremitter_wallets';
     $wallet_data   = $wpdb->get_row(
         $wpdb->prepare(
-            "SELECT wallet_name, coin_symbol, minimum_invoice_amount, api_key, password FROM {$wallets_table} WHERE coin_symbol = %s",
+            "SELECT  coin_symbol, api_key, password FROM {$wallets_table} WHERE coin_symbol = %s",
             $coin_symbol
         )
     );
@@ -117,11 +117,11 @@ function coinremitter_sync_order_transactions(
         return false;
     }
 
-    // Security guard: never reopen or mark an expired, cancelled, or refunded order as paid
+    // Security guard: never reopen or modify an expired, cancelled, refunded, or completed order
     $wc_order_status = $order->get_status();
     if (
         (int) $order_data->order_status === COINREMITTER_INV_EXPIRED ||
-        in_array($wc_order_status, array('cancelled', 'refunded'), true)
+        in_array($wc_order_status, array('cancelled', 'refunded', 'completed'), true)
     ) {
         return false;
     }
@@ -338,9 +338,10 @@ function coinremitter_sync_order_transactions(
                 $trx_table,
                 array(
                     'order_id' => $order_id,
+                    'user_id'  => (string) $order->get_user_id(),
                     'meta'     => $encoded_meta,
                 ),
-                array('%s', '%s')
+                array('%s', '%s', '%s')
             );
         }
 

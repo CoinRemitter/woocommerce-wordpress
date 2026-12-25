@@ -64,12 +64,12 @@ jQuery(document).ready(function ($) {
           window.location.reload();
         }
         if (response.flag == 0) {
-          $("#error-message-wallet").html("<p>" + msg + "</p>");
+          $("#error-message-wallet").empty().append($("<p>").text(msg));
           $(".add-wallet-btn").prop("disabled", false);
         }
       },
       error: function (xhr, status, error) {
-        $("#error-message-wallet").html("<p>" + error + "</p>");
+        $("#error-message-wallet").empty().append($("<p>").text(error));
       },
     });
   });
@@ -175,8 +175,8 @@ jQuery(document).ready(function ($) {
         }
         if (response.flag === 0) {
           $(".walletUpdateBtn").prop("disabled", false)
-          $("#error-message-wallet").html("<p>" + msg + "</p>");
-          $("#error-message-wallet-edit").html(msg);
+          $("#error-message-wallet").empty().append($("<p>").text(msg));
+          $("#error-message-wallet-edit").text(msg);
         }
       },
       error: function (jqXHR, exception) { },

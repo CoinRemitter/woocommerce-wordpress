@@ -44,14 +44,14 @@ if (!$order || !is_a($order, 'WC_Order')) {
 }
 $wcOrderStatus = $order->get_status();
 
-// Stop if order is already expired or cancelled
-if ((int) $getData->order_status === COINREMITTER_INV_EXPIRED || in_array($wcOrderStatus, array('cancelled', 'refunded'), true)) {
-    exit('Order is expired or cancelled.');
+// Stop if order is already expired, cancelled, refunded, or completed
+if ((int) $getData->order_status === COINREMITTER_INV_EXPIRED || in_array($wcOrderStatus, array('cancelled', 'refunded', 'completed'), true)) {
+    exit('Order is expired, cancelled, or completed.');
 }
 
 // Step 3: Get coin wallet from DB and decrypt API keys
 $tablename = $wpdb->prefix . 'coinremitter_wallets';
-$wallet = $wpdb->get_row($wpdb->prepare("SELECT  wallet_name, coin_symbol, minimum_invoice_amount, api_key, password FROM $tablename WHERE coin_symbol = %s", $coin));
+$wallet = $wpdb->get_row($wpdb->prepare("SELECT  coin_symbol, api_key, password FROM $tablename WHERE coin_symbol = %s", $coin));
 if (is_null($wallet)) {
     exit('Coin wallet not found in db');
 }
@@ -92,20 +92,13 @@ if (!empty($addrTransaction['coin_symbol']) && !empty($getData->coin_symbol)) {
 }
 
 $verified_crypto_amount = floatval($addrTransaction['amount'] ?? 0);
-if ($verified_crypto_amount <= 0) { 
+if ($verified_crypto_amount <= 0) {
     exit('Invalid transaction amount from API.');
 }
 
 $order_crypto_req = floatval($getData->crypto_amount);
-$order_fiat_req   = floatval($getData->fiat_amount);
 if ($order_crypto_req <= 0) {
     exit('Invalid order crypto requirement.');
-}
-$fiat_amount = ($order_crypto_req > 0) ? ($addrTransaction['amount'] * $order_fiat_req) / $order_crypto_req : 0;
-$minFiatAmount = isset($wallet->minimum_invoice_amount) ? floatval($wallet->minimum_invoice_amount) : 0;
-
-if ($fiat_amount < $minFiatAmount) {
-    exit('Order amount is less than minimum amount. Required fiat amount : ' . $minFiatAmount);
 }
 $required_confirmations = isset($addrTransaction['required_confirmations']) ? intval($addrTransaction['required_confirmations']) : 3;
 

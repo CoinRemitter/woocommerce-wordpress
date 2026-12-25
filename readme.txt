@@ -4,7 +4,7 @@ Tags: best crypto payment gateway,crypto payment processor,woocommerce,blockchai
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable Tag: 1.2.4
+Stable Tag: 1.2.5
 License: GNU Version 3 or Any Later Version
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -109,6 +109,11 @@ Withdrawal is only available on our official website only. You can log in to you
 	You can link the test coin wallet. Coinremitter will give you 10 TCN as free credit for testing purposes. [Read More](https://blog.coinremitter.com/what-is-test-coin-tcn-and-how-to-use-it-during-integration/)
 
 == Changelog ==
+= 1.2.5 =
+* Fix: Added live exchange rate fallback in WooCommerce Block Checkout when cached rate is unavailable.
+* Fix: Improved WooCommerce Refunded and Completed order status handling, partial payment webhook support, and invoice page redirects.
+* Fix: Improved output escaping across admin and frontend views and database transaction saving.
+
 = 1.2.4 =
 * Security: Improved payment verification checks during order status updates.
 
@@ -212,6 +217,9 @@ Withdrawal is only available on our official website only. You can log in to you
 * First version of the CoinRemitter Crypto Payment Gateway Plugin.
 
 == Upgrade Notice ==
+= 1.2.5 =
+Bug fix and stability update: improves Block Checkout rate display, partial payment webhooks, refunded and completed order handling, and invoice page redirects.
+
 = 1.2.4 =
 Security update: improved payment verification checks during order status updates.
 
