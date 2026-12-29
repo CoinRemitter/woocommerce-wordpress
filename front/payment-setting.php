@@ -426,7 +426,7 @@ function coinremitter_webhook_data()
 
     $web_hook_data = '';
     $noexpitytime = 0;
-    if (count($web_hook) === 1 || $expiry_date == "") {
+    if ($expiry_date == "") {
         $noexpitytime = 1;
     } else {
         $expiry_date = date("M d, Y H:i:s", strtotime($expiry_date));
@@ -586,6 +586,9 @@ function coinremitter_webhook_data()
     $Result['padding_amount'] = $formatted_price_cur_pad;
     $Result['paid_amount'] = $formatted_price_cur_paid;
     $Result['expiry'] = $noexpitytime;
+    $Result['remaining_seconds'] = ($noexpitytime === 0 && !empty($order_data->expiry_date))
+        ? max(0, strtotime($order_data->expiry_date) - strtotime(gmdate('Y-m-d H:i:s')))
+        : null;
     $Result['data'] = $web_hook_data;
     $Result['flag'] = '1';
     wp_send_json($Result);
@@ -641,6 +644,13 @@ if (!function_exists('coinremitter_cancel_order')) {
         );
         if (!$web_hook) {
             $forbidden();
+        }
+
+        // Server-side expiry check: never cancel if expiry is disabled or not yet reached
+        $now_ts    = strtotime(gmdate('Y-m-d H:i:s'));
+        $expiry_ts = !empty($web_hook->expiry_date) ? strtotime($web_hook->expiry_date) : false;
+        if (!$expiry_ts || $expiry_ts > $now_ts) {
+            wp_send_json(array('flag' => 0, 'message' => 'Invoice has not expired yet.'));
         }
 
         // Cancel order if not paid/overpaid

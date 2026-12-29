@@ -88,13 +88,15 @@ final class My_Custom_Gateway_Blocks extends AbstractPaymentMethodType
             "pay_in"            => "Payment in %coinName%",
             "loading"            => "Loading ..."
         );
-        global $woocommerce;
         $main_total = 0;
         $count = 0;
         if (!defined('COINREMITTER_CRYPTOBOX_LOCALISATION')) define('COINREMITTER_CRYPTOBOX_LOCALISATION', wp_json_encode($cryptobox_localisation_coinremitter));
         $checkCoin = 0;
-        if (isset($woocommerce->cart)) {
-            $main_total = $woocommerce->cart->total;
+        if (isset(WC()->cart)) {
+            if (!WC()->cart->is_empty() && !did_action('woocommerce_after_calculate_totals')) {
+                WC()->cart->calculate_totals();
+            }
+            $main_total = floatval(WC()->cart->get_total('edit'));
         }
 
         $tablename = $wpdb->prefix . 'coinremitter_wallets';
@@ -179,10 +181,11 @@ final class My_Custom_Gateway_Blocks extends AbstractPaymentMethodType
                     $convert_amount = (is_array($result_arr) && isset($result_arr['data'][0]['price'])) ? floatval($result_arr['data'][0]['price']) : 0;
                 }
                 $coin_name = isset($sql_wallet->coin_name) ? $sql_wallet->coin_name : strtoupper($v);
+                $effective_unit_fiat = ($unit_fiat_amount > 0) ? $unit_fiat_amount : (($convert_amount > 0 && $total_amount > 0) ? ($total_amount / $convert_amount) : 0);
                 $usd_am_currency = number_format($convert_amount, 8, '.', '');
                 $escaped_v = esc_attr($v);
                 $tmp .= "
-                        <label for='$escaped_v' class='align-items-center gap-3 coin_data py-main' rel='" . $escaped_v . "' coin='" . esc_attr($coin_name) . "'>
+                        <label for='$escaped_v' class='align-items-center gap-3 coin_data py-main' rel='" . $escaped_v . "' coin='" . esc_attr($coin_name) . "' data-unit-fiat='" . esc_attr($effective_unit_fiat) . "' data-multiplier='" . esc_attr($exchange_rate_multiplier) . "'>
                           <div class='py-left d-flex'>
                             <input type='radio' name='coins' id='$escaped_v' value='$escaped_v' $checked>
                             <div>

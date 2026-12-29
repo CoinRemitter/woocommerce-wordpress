@@ -8,38 +8,35 @@ function getUTCTime() {
 
 var timerInterval = null;
 var pollInterval = null;
+var serverDeadline = null;
 timerInterval = setInterval(updateTime, 1000);
 pollInterval = setInterval(function () {
     makeTimer();
 }, 30000);
-updateTime();
 
 function updateTime() {
-    var expiryVal = jQuery("#expiry_time").val();
-    if (expiryVal && expiryVal !== "") {
-        var current = getUTCTime();
-        var expire = new Date(expiryVal).getTime();
-
-        var date_diff = expire - current;
-        if (date_diff <= 0) {
-            clearInterval(timerInterval);
-            var order_id = jQuery("#order_id").val();
-            funExpire(order_id);
-            return;
-        }
-
-        var hours = Math.floor(date_diff / (1000 * 60 * 60));
-        var minutes = Math.floor((date_diff % (1000 * 60 * 60)) / (1000 * 60));
-        var seconds = Math.floor((date_diff % (1000 * 60)) / 1000);
-
-        var safeHours = Math.max(0, hours);
-        var safeMinutes = Math.max(0, minutes);
-        var safeSeconds = Math.max(0, seconds);
-
-        jQuery("#hours").html(("0" + safeHours).slice(-2));
-        jQuery("#minutes").html(("0" + safeMinutes).slice(-2));
-        jQuery("#seconds").html(("0" + safeSeconds).slice(-2));
+    if (serverDeadline === null) {
+        return;
     }
+    var date_diff = serverDeadline - Date.now();
+    if (date_diff <= 0) {
+        clearInterval(timerInterval);
+        var order_id = jQuery("#order_id").val();
+        funExpire(order_id);
+        return;
+    }
+
+    var hours = Math.floor(date_diff / (1000 * 60 * 60));
+    var minutes = Math.floor((date_diff % (1000 * 60 * 60)) / (1000 * 60));
+    var seconds = Math.floor((date_diff % (1000 * 60)) / 1000);
+
+    var safeHours = Math.max(0, hours);
+    var safeMinutes = Math.max(0, minutes);
+    var safeSeconds = Math.max(0, seconds);
+
+    jQuery("#hours").html(("0" + safeHours).slice(-2));
+    jQuery("#minutes").html(("0" + safeMinutes).slice(-2));
+    jQuery("#seconds").html(("0" + safeSeconds).slice(-2));
 }
 
 var isCancelling = false;
@@ -77,7 +74,12 @@ function funExpire(order_id) {
                     window.location = html.url;
                 }, 1000);
             } else {
-                window.location.reload();
+                isCancelling = false;
+                makeTimer();
+                timerInterval = setInterval(updateTime, 1000);
+                pollInterval = setInterval(function () {
+                    makeTimer();
+                }, 30000);
             }
         },
         error: function () {
@@ -125,6 +127,10 @@ function makeTimer() {
                         jQuery("#timer_status").append(
                             '<span id="hours">00</span>:<span id="minutes">00</span>:<span id="seconds">00</span>'
                         );
+                    }
+                    if (typeof html.remaining_seconds === "number") {
+                        serverDeadline = Date.now() + html.remaining_seconds * 1000;
+                        updateTime();
                     }
                 }
                 jQuery("#Webhook_history").html(html.data);

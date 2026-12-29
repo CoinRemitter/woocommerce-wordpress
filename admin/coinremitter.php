@@ -149,6 +149,10 @@ function coinremitter_wp_wallet_add()
         if (!is_wp_error($fiat_request) && is_numeric($fiat_request) && floatval($fiat_request) > 0) {
             $minInvoiceValInFiat = number_format(floatval($fiat_request) * floatval($currency_data['minimum_deposit_amount']), 8, '.', '');
             $unit_fiat_amount = floatval($fiat_request);
+        } else {
+            $Result['flag'] = 0;
+            $Result['msg']  = 'Failed to fetch exchange rate for ' . esc_html($currancy_type) . '. Please try again.';
+            wp_send_json($Result);
         }
     }
 
@@ -286,6 +290,10 @@ function coinremitter_wp_wallet_edit()
         if (!is_wp_error($fiat_request) && is_numeric($fiat_request) && floatval($fiat_request) > 0) {
             $minInvoiceValInFiat = number_format(floatval($fiat_request) * floatval($currency_data['minimum_deposit_amount']), 8, '.', '');
             $unit_fiat_amount = floatval($fiat_request);
+        } else {
+            $Result['flag'] = 0;
+            $Result['msg']  = 'Failed to fetch exchange rate for ' . esc_html($currancy_type) . '. Please try again.';
+            wp_send_json($Result);
         }
     }
 
@@ -447,6 +455,8 @@ function update_currency($new_currency)
             if (!is_wp_error($fiat_request) && is_numeric($fiat_request) && floatval($fiat_request) > 0) {
                 $final_min_invoice_amount = number_format(floatval($fiat_request) * floatval($currency_data['minimum_deposit_amount']), 8, '.', '');
                 $unit_fiat_amount = floatval($fiat_request);
+            } else {
+                continue;
             }
         }
         update_wallet_data($table_name, $coin_symbol, $final_min_invoice_amount ,$unit_fiat_amount);

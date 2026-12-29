@@ -49,6 +49,11 @@ if ((int) $getData->order_status === COINREMITTER_INV_EXPIRED || in_array($wcOrd
     exit('Order is expired, cancelled, or completed.');
 }
 
+// Stop if pending/underpaid invoice has passed expiry_date (even before hourly cron runs)
+if (in_array((int) $getData->order_status, array(COINREMITTER_INV_PENDING, COINREMITTER_INV_UNDER_PAID), true) && !empty($getData->expiry_date) && strtotime($getData->expiry_date) <= strtotime(gmdate('Y-m-d H:i:s'))) {
+    exit('Order invoice has expired.');
+}
+
 // Step 3: Get coin wallet from DB and decrypt API keys
 $tablename = $wpdb->prefix . 'coinremitter_wallets';
 $wallet = $wpdb->get_row($wpdb->prepare("SELECT  coin_symbol, api_key, password FROM $tablename WHERE coin_symbol = %s", $coin));

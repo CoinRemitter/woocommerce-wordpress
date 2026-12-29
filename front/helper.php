@@ -126,6 +126,15 @@ function coinremitter_sync_order_transactions(
         return false;
     }
 
+    // Security guard: reject late payments/syncs once a pending or underpaid invoice has passed expiry_date
+    if (
+        in_array((int) $order_data->order_status, array(COINREMITTER_INV_PENDING, COINREMITTER_INV_UNDER_PAID), true) &&
+        !empty($order_data->expiry_date) &&
+        strtotime($order_data->expiry_date) <= strtotime(gmdate('Y-m-d H:i:s'))
+    ) {
+        return false;
+    }
+
     global $wpdb;
 
     $order_id               = sanitize_text_field((string) $order_data->order_id);

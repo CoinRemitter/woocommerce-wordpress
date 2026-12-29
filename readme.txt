@@ -4,7 +4,7 @@ Tags: best crypto payment gateway,crypto payment processor,woocommerce,blockchai
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable Tag: 1.2.5
+Stable Tag: 1.2.6
 License: GNU Version 3 or Any Later Version
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -109,6 +109,12 @@ Withdrawal is only available on our official website only. You can log in to you
 	You can link the test coin wallet. Coinremitter will give you 10 TCN as free credit for testing purposes. [Read More](https://blog.coinremitter.com/what-is-test-coin-tcn-and-how-to-use-it-during-integration/)
 
 == Changelog ==
+= 1.2.6 =
+* Fix: Added countdown timer display for Underpaid orders on the Invoice Page.
+* Fix: Updated Classic and Block Checkout to include full order totals (shipping, tax, coupons, and fees) in crypto calculations, with live updates on Block Checkout.
+* Fix: Improved invoice countdown timer accuracy, order expiry handling, and inventory stock restoration on cancelled orders.
+* Fix: Improved exchange rate handling for multi-currency stores.
+
 = 1.2.5 =
 * Fix: Added live exchange rate fallback in WooCommerce Block Checkout when cached rate is unavailable.
 * Fix: Improved WooCommerce Refunded and Completed order status handling, partial payment webhook support, and invoice page redirects.
@@ -217,6 +223,9 @@ Withdrawal is only available on our official website only. You can log in to you
 * First version of the CoinRemitter Crypto Payment Gateway Plugin.
 
 == Upgrade Notice ==
+= 1.2.6 =
+Stability and compatibility update: adds Underpaid order timer display, full-total crypto calculation in Classic and Block Checkout, improved invoice expiry and stock handling, and multi-currency rate improvements.
+
 = 1.2.5 =
 Bug fix and stability update: improves Block Checkout rate display, partial payment webhooks, refunded and completed order handling, and invoice page redirects.
 

@@ -65,7 +65,7 @@ function coinremitter_wp_payment_gateways()
                 if (isset($post_data['woocommerce_coinremitterpayments_invoice_expiry']) && !preg_match('/^[0-9]+$/', $post_data['woocommerce_coinremitterpayments_invoice_expiry'])) {
                     $this->add_notice('Invoice expiry only accepts numbers', 'error');
                 } else if (isset($post_data['woocommerce_coinremitterpayments_invoice_expiry']) && ($post_data['woocommerce_coinremitterpayments_invoice_expiry'] < 0 || $post_data['woocommerce_coinremitterpayments_invoice_expiry'] > 1440)) {
-                    $this->add_notice('Invoice expiry minutes should be 0 to 10080', 'error');
+                    $this->add_notice('Invoice expiry minutes should be 0 to 1440', 'error');
                 } else {
                     foreach ($this->get_form_fields() as $key => $field) {
                         if ('title' !== $this->get_field_type($field)) {
@@ -191,13 +191,15 @@ function coinremitter_wp_payment_gateways()
                     "pay_in"            => "Payment in %coinName%",
                     "loading"            => "Loading ..."
                 );
-                global $woocommerce;
                 $total_amt = 0;
                 $count = 0;
                 if (!defined('COINREMITTER_CRYPTOBOX_LOCALISATION')) define('COINREMITTER_CRYPTOBOX_LOCALISATION', wp_json_encode($cryptobox_localisation_coinremitter));
                 $checkCoin = 0;
-                if (isset($woocommerce->cart)) {
-                    $total_amt = floatval($woocommerce->cart->total);
+                if (isset(WC()->cart)) {
+                    if (!WC()->cart->is_empty() && !did_action('woocommerce_after_calculate_totals')) {
+                        WC()->cart->calculate_totals();
+                    }
+                    $total_amt = floatval(WC()->cart->get_total('edit'));
                 }
                 $tablename = $wpdb->prefix . 'coinremitter_wallets';
                 $sql = $wpdb->get_results("SELECT * FROM $tablename");
@@ -341,7 +343,7 @@ function coinremitter_wp_payment_gateways()
             $order->update_status('pending', __('Awaiting cryptocurrency payment via CoinRemitter', 'coinremitter-crypto-payment-gateway'));
 
             $woocommerce->cart->empty_cart();
-            wc_reduce_stock_levels($order_id);
+            wc_maybe_reduce_stock_levels($order_id);
 
             return array(
                 'result'   => 'success',
